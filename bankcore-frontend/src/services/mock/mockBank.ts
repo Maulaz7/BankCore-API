@@ -37,7 +37,7 @@ export class MockBank {
     this.open(1001, 'Sophia')
     this.open(1002, 'Guilherme')
 
-    // Final balances match Main.java: 1500.00 and 500.00
+    // Final balances match DadosDeDesenvolvimento.java: 1500.00 and 500.00
     this.deposit(1001, '500.00', daysAgo(58))
     this.withdraw(1001, '100.00', daysAgo(52))
     this.withdraw(1001, '400.00', daysAgo(47))

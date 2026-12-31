@@ -16,7 +16,7 @@ beforeEach(() => {
 })
 
 describe('services against the mock API', () => {
-  it('starts with the balances of Main.java', async () => {
+  it('starts with the balances of DadosDeDesenvolvimento.java', async () => {
     expect(await getAccount(1001)).toEqual({ numero: 1001, titular: 'Sophia', saldo: '1500.00' })
     await signInAs(1002)
     expect(await balance(1002)).toBe('500.00')

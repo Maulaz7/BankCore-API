@@ -8,6 +8,7 @@ import br.com.bankcore.limite.LimitadorDeTentativas;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -30,8 +31,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/sessao")
 class SessaoController {
 
-    /** Limite do BCrypt, em bytes; nenhuma senha válida é maior. */
-    private static final int SENHA_MAXIMA = 72;
+    /** O BCrypt ignora o que passa deste limite: sem a checagem, aceitaria texto a mais no fim da senha. */
+    private static final int SENHA_MAXIMA_EM_BYTES = 72;
 
     private final AuthenticationManager autenticador;
     private final SecurityContextRepository contextos;
@@ -52,7 +53,7 @@ class SessaoController {
     @PostMapping
     TitularResponse entrar(
             @RequestBody LoginRequest login, HttpServletRequest request, HttpServletResponse response) {
-        if (login.numero() == null || login.senha() == null || login.senha().length() > SENHA_MAXIMA) {
+        if (login.numero() == null || login.senha() == null || excedeOLimite(login.senha())) {
             throw new ErroDeNegocio(CodigoErro.CREDENCIAIS_INVALIDAS);
         }
 
@@ -89,6 +90,10 @@ class SessaoController {
             sessao.invalidate();
         }
         SecurityContextHolder.clearContext();
+    }
+
+    private static boolean excedeOLimite(String senha) {
+        return senha.getBytes(StandardCharsets.UTF_8).length > SENHA_MAXIMA_EM_BYTES;
     }
 
     record LoginRequest(Integer numero, String senha) {

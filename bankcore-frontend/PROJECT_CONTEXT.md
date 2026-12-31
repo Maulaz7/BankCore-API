@@ -2,7 +2,7 @@
 
 Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
 
-**Situação:** etapas 0 a 7 concluídas; etapa 8 (qualidade) em andamento, com as partes 8.1 (acessibilidade), 8.2 (desempenho) e 8.3 (README) concluídas. O código está na branch `master`, sem repositório remoto.
+**Situação:** etapas 0 a 8 concluídas; falta apenas conferir com um leitor de tela real. As próximas etapas ainda não foram definidas. O código está na branch `master`, sem repositório remoto.
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -130,21 +130,23 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 | 8.1 Acessibilidade | auditoria WCAG 2.2 AA com axe-core e teclado; foco corrigido na navegação, nas operações e na paginação |
 | 8.2 Desempenho | bundle e carregamento medidos; bibliotecas em arquivo próprio |
 | 8.3 README | guia do frontend, com os passos testados em um clone limpo |
+| 8.4 Revisão final | limite da senha corrigido, novos testes, Firefox e WebKit conferidos |
 
 **Última verificação (31/12/2026):**
 
 - Frontend: 72 de 72 testes, lint e checagem de tipos sem erros.
-- Backend: 33 de 33 testes, incluindo operações simultâneas.
-- Ponta a ponta no Edge, com a versão de produção (`npm run preview`) e a API real: login, depósito, saque, transferência, extrato e saída, sem erros no console.
+- Backend: 37 de 37 testes, no Java 21 e no 25, incluindo operações simultâneas.
+- `npm audit`: nenhuma vulnerabilidade conhecida.
+- Ponta a ponta no Edge, no Firefox e no WebKit (motor do Safari), com a versão de produção (`npm run preview`) e a API real: login, depósito, saque, transferência, extrato e saída. No console, só o 401 esperado da checagem de sessão antes do login.
 - Layout conferido no Edge em 1280, 800 e 360 px, com os mocks.
-- Acessibilidade no Edge em 1280, 800, 360 e 320 px, com os mocks: nenhuma violação no axe-core, incluindo contraste.
+- Acessibilidade no Edge, no Firefox e no WebKit em 1280, 800, 360 e 320 px, com os mocks: nenhuma violação no axe-core, incluindo contraste.
 - Carregamento da versão de produção no Edge, com API simulada, em celular simulado (1,6 Mbps, 150 ms de latência, CPU 4x mais lenta): login em 1,2 s na primeira visita, 0,27 s com cache e 0,45 s após uma atualização. Nenhum salto de layout.
 
-**Não testado:** Firefox, Safari, PostgreSQL e leitor de tela real (NVDA, VoiceOver).
+**Não testado:** Safari em um Mac ou iPhone, PostgreSQL e leitor de tela real (NVDA, VoiceOver).
 
 ## 6. Etapa atual
 
-Etapa 8, Qualidade. As partes 8.1 a 8.3 estão concluídas. A próxima é a **8.4, Revisão final**, que aguarda aprovação.
+A etapa 8, Qualidade, está concluída, exceto a conferência com leitor de tela. Escolha a próxima etapa entre as pendências abaixo.
 
 ## 7. Próximas tarefas
 
@@ -154,13 +156,15 @@ Etapa 8, Qualidade. As partes 8.1 a 8.3 estão concluídas. A próxima é a **8.
 - [ ] Conferir com um leitor de tela real, como o NVDA.
 - [x] 8.2 Análise de desempenho e do tamanho do bundle.
 - [x] 8.3 Trocar o `README.md` do frontend, que era o do template do Vite.
-- [ ] 8.4 Revisão final do código e dos testes; conferir em Firefox e Safari. Já anotado: `SENHA_MAXIMA` é descrita em bytes, mas `SessaoController` conta caracteres; o `groupId` do `pom.xml` ainda é `org.example`; um comentário em `mockBank.ts` cita `Main.java`, mas os saldos iniciais estão em `DadosDeDesenvolvimento.java`.
+- [x] 8.4 Revisão final do código e dos testes, com Firefox e WebKit.
 
 **Pendências conhecidas, fora das etapas planejadas**
 
 - [ ] Cadastro de clientes e troca de senha. Hoje as contas só são criadas no perfil `dev`.
 - [ ] Banco de produção: adicionar o driver do PostgreSQL e testar as migrações nele.
 - [ ] Publicação: HTTPS, variáveis `BANKCORE_DB_URL`, `BANKCORE_DB_USER` e `BANKCORE_DB_PASSWORD`, e frontend e API na mesma origem. O servidor precisa enviar gzip ou Brotli, `Cache-Control: max-age=31536000, immutable` para `/assets/` e `no-cache` para o `index.html`.
+- [ ] Limitar também as tentativas de login por IP. O limite atual é por IP e conta: não impede testar uma senha comum em muitas contas.
+- [ ] Atrás de um proxy, configurar o repasse do IP do cliente. Sem isso, todos parecem ter o mesmo IP no limite de login.
 - [ ] Limite de tentativas compartilhado, se houver mais de um servidor. Hoje fica na memória e se perde ao reiniciar.
 
 ## 8. Decisões técnicas
@@ -212,6 +216,7 @@ Etapa 8, Qualidade. As partes 8.1 a 8.3 estão concluídas. A próxima é a **8.
 | Lista do dashboard saltava 19 px ao terminar de carregar | Alturas do esqueleto igualadas às do conteúdo |
 | H2 perdeu um depósito já confirmado após encerramento forçado | `WRITE_DELAY=0` na URL do banco de desenvolvimento |
 | Foco do teclado se perdia após operação recusada e no fim da paginação | `aria-disabled` no lugar de `disabled` em `Button` (com `loading`) e `Pagination` |
+| Senha com acentos no limite do BCrypt aceitava texto a mais no fim | `SessaoController` mede a senha em bytes, não em caracteres; há teste |
 | O jsdom não implementa `showModal` | Substituto em `src/test/setup.ts`; comportamento real conferido no Edge |
 | O MockMvc não devolvia o cookie `XSRF-TOKEN` | `SessaoHttpTest` testa a sessão por HTTP real |
 | Dependência circular entre os pacotes `conta` e `sessao` | Limitador movido para o pacote `limite` |
@@ -224,5 +229,5 @@ Etapa 8, Qualidade. As partes 8.1 a 8.3 estão concluídas. A próxima é a **8.
 
 1. Leia este arquivo e confira `git status`.
 2. Rode `npm test` e `npm run lint` no frontend e `.\mvnw clean verify` na raiz do repositório.
-3. Confirme a próxima parte da etapa 8 antes de alterar código.
+3. Confirme a próxima etapa antes de alterar código.
 4. Trabalhe uma etapa por vez, com aprovação antes de cada uma, e atualize este documento ao concluir.

@@ -87,7 +87,7 @@ function handle(bank: MockBank, session: MockSession, config: InternalAxiosReque
     }
     const own = (numero: number) => {
       if (numero === account) return numero
-      throw new MockApiError(403, 'ACESSO_NEGADO', 'Você não tem acesso a esta conta.')
+      throw new MockApiError(403, 'ACESSO_NEGADO', 'Você não tem acesso a esta operação.')
     }
 
     if (route === 'GET /sessao') return { status: 200, body: bank.holder(account) }

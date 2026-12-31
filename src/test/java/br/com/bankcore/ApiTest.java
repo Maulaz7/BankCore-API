@@ -109,6 +109,18 @@ class ApiTest {
                 .andExpect(jsonPath("$.codigo").value("MUITAS_TENTATIVAS"));
     }
 
+    /** O BCrypt lê no máximo 72 bytes, e "é" ocupa dois. */
+    @Test
+    void recusaSenhaAcimaDoLimiteDoBCrypt() throws Exception {
+        String noLimite = "é".repeat(36);
+        contas.save(new ContaBancaria("Caio", proximaConta, senhas.encode(noLimite)));
+        int caio = proximaConta++;
+
+        entrar(caio, noLimite).andExpect(status().isOk());
+        entrar(caio, noLimite + "x").andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo").value("CREDENCIAIS_INVALIDAS"));
+    }
+
     @Test
     void recusaEnvioSemTokenCsrf() throws Exception {
         mvc.perform(post("/api/contas/" + ana + "/depositos").session(sessao).header("Idempotency-Key", "k")
@@ -198,6 +210,8 @@ class ApiTest {
         mvc.perform(post(url).session(sessao).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"valor\":\"1.00\"}"))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("REQUISICAO_INVALIDA"));
+        enviar(url, "{\"valor\":\"1.00\"}", "chave inválida").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("REQUISICAO_INVALIDA"));
         for (String filtro : new String[] {"tipo=X", "pagina=-1", "tamanho=101", "pagina=x"}) {
             mvc.perform(get("/api/contas/" + ana + "/movimentacoes?" + filtro).session(sessao))
