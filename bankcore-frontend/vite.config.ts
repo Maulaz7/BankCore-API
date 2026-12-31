@@ -1,0 +1,23 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+// https://vite.dev/config/
+export default defineConfig({
+  devtools: {
+    // Remove this `apply` property to enable devtools for build as well
+    apply: 'serve',
+  },
+  plugins: [react()],
+  resolve: {
+    // Reads the "@/*" alias from tsconfig.app.json
+    tsconfigPaths: true,
+  },
+  server: {
+    // Same origin in development, so the Java API needs no CORS setup
+    proxy: { '/api': 'http://localhost:8080' },
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.ts',
+  },
+})

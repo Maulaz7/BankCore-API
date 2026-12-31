@@ -1,0 +1,57 @@
+:root {
+  /* Surfaces */
+  --color-bg: #101b2d;
+  --color-sidebar: #0c1524;
+  --color-surface: #1b2b42;
+  --color-surface-hover: #243751;
+  --color-border: #2c405c;
+  /* 3:1 against bg and surface: use it for form control outlines */
+  --color-border-strong: #6b84a6;
+
+  /* Text */
+  --color-text: #f5f7fa;
+  --color-text-secondary: #9aabc3;
+
+  /* Accent. White on accent fails contrast, so filled controls use on-accent. */
+  --color-accent: #4b91e2;
+  --color-accent-hover: #6aa5ea;
+  --color-accent-text: #82b5f2;
+  --color-on-accent: #101b2d;
+
+  /* Status */
+  --color-success: #4cc38a;
+  --color-danger: #f4878a;
+  --color-danger-hover: #f7a3a5;
+  --color-warning: #e8b75a;
+
+  /* Typography */
+  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+  --control-sm: 2.25rem;
+  --control-md: 2.75rem;
+
+  --transition-fast: 120ms ease-out;
+}

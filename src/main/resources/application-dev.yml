@@ -1,0 +1,17 @@
+# Desenvolvimento local. Cria as contas de DadosDeDesenvolvimento, com senha conhecida:
+# nunca use este perfil em um servidor.
+spring:
+  datasource:
+    # WRITE_DELAY=0: sem isto, o H2 pode perder os últimos 500 ms já confirmados se for encerrado à força
+    url: jdbc:h2:file:./data/bankcore;WRITE_DELAY=0
+    username: sa
+    password: ""
+
+server:
+  # Aceita conexões apenas desta máquina
+  address: localhost
+  servlet:
+    session:
+      cookie:
+        # O ambiente local usa http
+        secure: false

@@ -1,0 +1,218 @@
+# BankCore: contexto do projeto
+
+Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
+
+**Situação:** etapas 0 a 7 concluídas; a etapa 8 (qualidade) ainda não começou. O repositório (branch `master`) **não tem nenhum commit**.
+
+Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
+
+## 1. Objetivo
+
+Construir uma aplicação bancária profissional, com código limpo, organizado, reutilizável e de fácil manutenção. Este repositório reúne:
+
+- **Backend** (raiz do repositório): API REST em Java.
+- **Frontend** (`bankcore-frontend/`): aplicação React separada, que consome a API.
+
+O que o usuário já consegue fazer: entrar com número da conta e senha, ver o saldo, depositar, sacar, transferir, consultar o extrato e sair.
+
+### Como rodar
+
+| Objetivo | Comando | Onde |
+| --- | --- | --- |
+| Frontend com dados simulados | `npm run dev` | `bankcore-frontend/` |
+| API com banco H2 local | `.\mvnw spring-boot:run` | raiz do repositório |
+| Frontend com a API real | `npm run dev:api` | `bankcore-frontend/` |
+| Testes, lint e build do frontend | `npm test`, `npm run lint`, `npm run build` | `bankcore-frontend/` |
+| Testes do backend | `.\mvnw clean verify` | raiz do repositório |
+
+- Contas de desenvolvimento: `1001` e `1002`, senha `123456` (nos mocks e na API).
+- Só é possível manter um servidor Vite por vez neste projeto. Encerre o `dev` antes de abrir o `dev:api`.
+- O backend usa Java 21. No IntelliJ, recarregue o Maven e ative o perfil `dev` na configuração do `Main`.
+
+## 2. Identidade visual
+
+Digital Bank / Institutional Banking: dark mode, azul-marinho predominante, sidebar fixa, cards azul-escuros e detalhes em azul-claro. Aparência moderna, minimalista, profissional e responsiva.
+
+| Papel | Cor | Token |
+| --- | --- | --- |
+| Background | `#101B2D` | `--color-bg` |
+| Surface | `#1B2B42` | `--color-surface` |
+| Accent | `#4B91E2` | `--color-accent` |
+| Text | `#F5F7FA` | `--color-text` |
+| Secondary Text | `#9AABC3` | `--color-text-secondary` |
+
+Os demais tokens (bordas, status, tipografia, espaçamento, raios) derivam dessa paleta e ficam em `src/styles/tokens.css`. Componentes usam tokens, nunca cores fixas.
+
+- **Contraste:** texto claro sobre o Accent não passa em AA (3,03:1). Botões preenchidos usam texto azul-marinho, `--color-on-accent` (5,30:1).
+- **Sidebar:** completa a partir de 1024 px; só ícones entre 640 e 1023 px; até 639 px dá lugar ao Header com menu móvel.
+
+## 3. Tecnologias
+
+**Frontend:** React 19.3, TypeScript 7.1 (strict), Vite 8.4, React Router 8.5, Axios 1.23, Lucide React 1.98, CSS Modules. Testes com Vitest 5.1, Testing Library e jsdom; lint com oxlint.
+
+**Backend:** Java 21, Spring Boot 4.2.1 (Web MVC, Data JPA, Security, Flyway), H2, Maven Wrapper.
+
+## 4. Estrutura de pastas
+
+### Frontend
+
+```text
+bankcore-frontend/
+├── .env.development      # npm run dev: mocks ligados
+├── .env.api              # npm run dev:api: API real
+├── vite.config.ts        # alias, proxy /api → localhost:8080, testes
+└── src/
+    ├── main.tsx
+    ├── app/              # App, rotas, páginas de erro e 404
+    ├── components/
+    │   ├── ui/           # Button, Card, Input, Modal, Toast, Pagination...
+    │   └── layout/       # AppLayout, Sidebar, Header, MobileMenu, PageHeader...
+    ├── features/
+    │   ├── auth/         # login, sessão, proteção de rotas
+    │   ├── accounts/     # conta e saldo
+    │   ├── dashboard/    # página inicial
+    │   ├── transactions/ # extrato, depósito e saque
+    │   └── transfers/    # transferência com confirmação
+    ├── services/         # Axios, erros, idempotência e mock/
+    ├── hooks/            # useQuery, useOperation, useStoredFlag
+    ├── utils/            # dinheiro, datas, classes CSS
+    ├── config/paths.ts   # rotas
+    ├── styles/           # tokens.css, global.css
+    └── test/             # setup e renderPage
+```
+
+Rotas: `/entrar`, `/` (dashboard), `/transferencias`, `/extrato`.
+
+### Backend (raiz do repositório)
+
+```text
+src/main/java/br/com/bankcore/
+├── Main.java    # inicia o Spring Boot
+├── conta/       # entidades, repositórios, serviço e controller
+├── sessao/      # entrar, consultar e sair
+├── limite/      # limite de tentativas
+├── erro/        # códigos e tratamento de erros
+└── config/      # segurança e contas de desenvolvimento
+src/main/resources/
+├── application.yml       # base; exige as variáveis do banco
+├── application-dev.yml   # H2 em ./data, só para desenvolvimento
+└── db/migration/         # esquema do banco (Flyway)
+```
+
+### Contrato da API
+
+| Método e rota | Uso |
+| --- | --- |
+| `GET`, `POST`, `DELETE /api/sessao` | consultar, entrar, sair |
+| `GET /api/contas/{numero}` | conta e saldo |
+| `GET /api/contas/{numero}/titular` | nome do destinatário |
+| `GET /api/contas/{numero}/movimentacoes?pagina&tamanho&tipo` | extrato: `{itens, pagina, tamanho, total}`, página a partir de 0 |
+| `POST /api/contas/{numero}/depositos` | `{valor}` |
+| `POST /api/contas/{numero}/saques` | `{valor}` |
+| `POST /api/transferencias` | `{contaOrigem, contaDestino, valor}` |
+
+Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros seguem `{codigo, mensagem}`; os códigos estão em `erro/CodigoErro.java`.
+
+**Ao mudar o contrato, atualize a API, os services e tipos do frontend e os mocks em `src/services/mock/`.**
+
+## 5. Etapas concluídas
+
+| Etapa | Entrega |
+| --- | --- |
+| 0. Preparação | limpeza do template, alias `@/`, estrutura de pastas |
+| 1. Design system | tokens e componentes de `components/ui` |
+| 2. Layout e rotas | sidebar, menu móvel, rotas, páginas de erro e 404 |
+| 3. Dados | Axios, tratamento de erros, mocks, `useQuery`, testes |
+| 4. Dashboard | saldo com opção de ocultar, ações e últimas movimentações |
+| 5. Operações | depósito, saque, transferência e extrato com filtro e paginação |
+| 6. Autenticação | login, rotas protegidas, expiração e saída |
+| 7. Integração | API em Spring Boot e frontend funcionando com ela |
+
+**Última verificação (31/12/2026):**
+
+- Frontend: 70 de 70 testes, lint e checagem de tipos sem erros.
+- Backend: 33 de 33 testes, incluindo operações simultâneas.
+- Ponta a ponta no Edge, com a API real: login, depósito, saque, transferência, extrato e saída, sem erros no console.
+- Layout conferido no Edge em 1280, 800 e 360 px, com os mocks.
+
+**Não testado:** Firefox, Safari e PostgreSQL.
+
+## 6. Etapa atual
+
+A etapa 7 está concluída. A próxima é a **etapa 8, Qualidade**, que foi proposta, mas **aguarda aprovação**; nada dela foi iniciado.
+
+## 7. Próximas tarefas
+
+**Antes de continuar**
+
+- [ ] Fazer o primeiro commit, com backend e frontend. O índice do git ainda guarda versões antigas de alguns arquivos: revise com `git status` antes.
+
+**Etapa 8, Qualidade**
+
+- [ ] Auditoria de acessibilidade (teclado, leitor de tela, contraste).
+- [ ] Análise de desempenho e do tamanho do bundle.
+- [ ] Trocar o `README.md` do frontend, que ainda é o do template do Vite.
+- [ ] Revisão final do código e dos testes; conferir em Firefox e Safari.
+
+**Pendências conhecidas, fora das etapas planejadas**
+
+- [ ] Cadastro de clientes e troca de senha. Hoje as contas só são criadas no perfil `dev`.
+- [ ] Banco de produção: adicionar o driver do PostgreSQL e testar as migrações nele.
+- [ ] Publicação: HTTPS, variáveis `BANKCORE_DB_URL`, `BANKCORE_DB_USER` e `BANKCORE_DB_PASSWORD`, e frontend e API na mesma origem.
+- [ ] Limite de tentativas compartilhado, se houver mais de um servidor. Hoje fica na memória e se perde ao reiniciar.
+
+## 8. Decisões técnicas
+
+**Organização**
+
+- Código por funcionalidade (`features/`). O fluxo é página → hook → service → Axios; páginas e componentes não chamam o Axios diretamente.
+- Frontend com código em inglês; textos da interface e campos da API em português. Backend em português.
+- CSS Modules com tokens, sem biblioteca de componentes.
+- Sem biblioteca de estado global ou de cache: `useQuery` e contextos próprios atendem ao tamanho atual.
+
+**Dinheiro e operações**
+
+- No frontend, valores são strings decimais e as contas são feitas em centavos inteiros (`src/utils/money.ts`). Nunca use `number` com casas decimais para dinheiro. No backend, `BigDecimal`.
+- `useOperation` bloqueia o clique duplo. Se o resultado for desconhecido (queda de rede, erro 5xx), reenviar os mesmos dados reutiliza a chave de idempotência, e a API não repete a operação.
+- A API bloqueia as contas em ordem fixa durante a operação: saques simultâneos não passam do saldo, e transferências cruzadas não travam.
+
+**Segurança**
+
+- Sessão em cookie `HttpOnly`, de 15 minutos. O JavaScript nunca lê nem guarda credenciais.
+- CSRF pelo cookie `XSRF-TOKEN` e cabeçalho `X-XSRF-TOKEN`, que o Axios envia sozinho por estar na mesma origem. Por isso o desenvolvimento usa o proxy do Vite, sem CORS.
+- Senhas com BCrypt. Cada sessão só opera a própria conta.
+- Limites: 5 tentativas de login em 15 minutos por IP e conta; 30 consultas de titular em 10 minutos.
+- Fora do perfil `dev`, a API não inicia sem um banco configurado. É proposital: evita publicar as contas de teste.
+
+**Mocks**
+
+- Ficam no adapter do Axios, então telas e services são os mesmos com ou sem API. Só entram com `DEV` e `VITE_USE_MOCKS=true`, e não vão para o bundle de produção.
+
+**Interface**
+
+- Filtro e página do extrato ficam na URL e sobrevivem à recarga.
+- O modal usa o `<dialog>` nativo, que já cuida do foco e da tecla Esc.
+
+## 9. Problemas encontrados e soluções
+
+| Problema | Solução |
+| --- | --- |
+| Texto claro sobre o Accent com contraste insuficiente | Texto azul-marinho nos botões preenchidos |
+| Usar "Voltar" após uma falha sem confirmação podia duplicar a transferência | `useOperation` fica em `TransfersPage`, acima do formulário e da confirmação; há teste |
+| Falha de login sugeria "confira o extrato" | A mensagem só aparece em requisições com `Idempotency-Key` |
+| Lista do dashboard saltava 19 px ao terminar de carregar | Alturas do esqueleto igualadas às do conteúdo |
+| H2 perdeu um depósito já confirmado após encerramento forçado | `WRITE_DELAY=0` na URL do banco de desenvolvimento |
+| O jsdom não implementa `showModal` | Substituto em `src/test/setup.ts`; comportamento real conferido no Edge |
+| O MockMvc não devolvia o cookie `XSRF-TOKEN` | `SessaoHttpTest` testa a sessão por HTTP real |
+| Dependência circular entre os pacotes `conta` e `sessao` | Limitador movido para o pacote `limite` |
+
+**Aviso conhecido:** ao iniciar, o Flyway informa que a versão do H2 é mais nova que a verificada por ele. Não causou falhas.
+
+**Código anterior do backend:** `ContaBancaria` e `Movimentacao` foram reescritas no pacote `conta`, e `Main` deixou de ser a demonstração no console. `Depósito.java` (vazio) e `org/example/Main.java` (exemplo do IntelliJ) foram removidos. Há uma cópia do original em `%TEMP%\claude\s\743163839427\scratchpad\backend-antes`; a pasta é temporária e pode ser apagada pelo sistema.
+
+## Como retomar
+
+1. Leia este arquivo e confira `git status`.
+2. Rode `npm test` e `npm run lint` no frontend e `.\mvnw clean verify` na raiz do repositório.
+3. Resolva o primeiro commit e confirme o escopo da etapa 8 antes de alterar código.
+4. Trabalhe uma etapa por vez, com aprovação antes de cada uma, e atualize este documento ao concluir.

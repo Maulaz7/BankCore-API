@@ -1,0 +1,19 @@
+.wrapper {
+  position: relative;
+}
+
+.select {
+  composes: input from '../Input/Input.module.css';
+  appearance: none;
+  padding-right: calc(var(--space-3) + 18px + var(--space-2));
+  cursor: pointer;
+}
+
+.icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  translate: 0 -50%;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}

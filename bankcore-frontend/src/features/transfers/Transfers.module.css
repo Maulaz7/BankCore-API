@@ -1,0 +1,41 @@
+.card {
+  max-width: 36rem;
+}
+
+.form,
+.confirmation {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.confirmation:focus {
+  outline: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.summary {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+
+  dt {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.amount {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,23 @@
+# Configuração base. Fora do perfil "dev", o banco precisa ser informado por
+# variáveis de ambiente: sem elas a aplicação não sobe.
+spring:
+  application:
+    name: bankcore
+  datasource:
+    url: ${BANKCORE_DB_URL}
+    username: ${BANKCORE_DB_USER}
+    password: ${BANKCORE_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # O esquema é criado pelo Flyway (db/migration)
+      ddl-auto: validate
+
+server:
+  servlet:
+    session:
+      timeout: 15m
+      cookie:
+        http-only: true
+        secure: true
+        same-site: strict

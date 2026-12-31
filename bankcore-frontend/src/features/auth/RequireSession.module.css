@@ -1,0 +1,6 @@
+.center {
+  display: grid;
+  place-content: center;
+  min-height: 100dvh;
+  padding: var(--space-4);
+}

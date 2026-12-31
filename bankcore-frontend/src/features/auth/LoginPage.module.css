@@ -1,0 +1,28 @@
+.page {
+  display: grid;
+  place-content: center;
+  grid-template-columns: min(25rem, 100%);
+  min-height: 100dvh;
+  padding: var(--space-4);
+}
+
+.panel {
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+
+  @media (max-width: 480px) {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+.title {
+  margin: var(--space-5) 0;
+  font-size: var(--text-lg);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-5);
+}
