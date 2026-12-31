@@ -27,6 +27,17 @@ class LimitadorDeTentativasTest {
     }
 
     @Test
+    void devolverDescontaSoUmaTentativa() {
+        LimitadorDeTentativas limitador = new LimitadorDeTentativas(2, Duration.ofHours(1));
+        limitador.permitir("a");
+        limitador.permitir("a");
+
+        limitador.devolver("a");
+        assertThat(limitador.permitir("a")).isTrue();
+        assertThat(limitador.permitir("a")).isFalse();
+    }
+
+    @Test
     void liberaQuandoAJanelaTermina() throws InterruptedException {
         LimitadorDeTentativas limitador = new LimitadorDeTentativas(1, Duration.ofMillis(200));
         limitador.permitir("a");

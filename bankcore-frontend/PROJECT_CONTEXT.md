@@ -2,7 +2,7 @@
 
 Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
 
-**Situação:** etapas 0 a 8 concluídas; falta apenas conferir com um leitor de tela real. As próximas etapas ainda não foram definidas. O código está na branch `master`, sem repositório remoto.
+**Situação:** etapas 0 a 8 concluídas, mais o limite de login por IP; falta conferir com um leitor de tela real. O código está na branch `master`, sem repositório remoto.
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -131,11 +131,12 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 | 8.2 Desempenho | bundle e carregamento medidos; bibliotecas em arquivo próprio |
 | 8.3 README | guia do frontend, com os passos testados em um clone limpo |
 | 8.4 Revisão final | limite da senha corrigido, novos testes, Firefox e WebKit conferidos |
+| Limite de login por IP | falhas de um mesmo endereço contam juntas, qualquer que seja a conta |
 
 **Última verificação (31/12/2026):**
 
 - Frontend: 72 de 72 testes, lint e checagem de tipos sem erros.
-- Backend: 37 de 37 testes, no Java 21 e no 25, incluindo operações simultâneas.
+- Backend: 42 de 42 testes no Java 21, incluindo operações simultâneas.
 - `npm audit`: nenhuma vulnerabilidade conhecida.
 - Ponta a ponta no Edge, no Firefox e no WebKit (motor do Safari), com a versão de produção (`npm run preview`) e a API real: login, depósito, saque, transferência, extrato e saída. No console, só o 401 esperado da checagem de sessão antes do login.
 - Layout conferido no Edge em 1280, 800 e 360 px, com os mocks.
@@ -163,8 +164,7 @@ A etapa 8, Qualidade, está concluída, exceto a conferência com leitor de tela
 - [ ] Cadastro de clientes e troca de senha. Hoje as contas só são criadas no perfil `dev`.
 - [ ] Banco de produção: adicionar o driver do PostgreSQL e testar as migrações nele.
 - [ ] Publicação: HTTPS, variáveis `BANKCORE_DB_URL`, `BANKCORE_DB_USER` e `BANKCORE_DB_PASSWORD`, e frontend e API na mesma origem. O servidor precisa enviar gzip ou Brotli, `Cache-Control: max-age=31536000, immutable` para `/assets/` e `no-cache` para o `index.html`.
-- [ ] Limitar também as tentativas de login por IP. O limite atual é por IP e conta: não impede testar uma senha comum em muitas contas.
-- [ ] Atrás de um proxy, configurar o repasse do IP do cliente. Sem isso, todos parecem ter o mesmo IP no limite de login.
+- [ ] Atrás de um proxy, definir `SERVER_FORWARD_HEADERS_STRATEGY=native`. **Sem isso, todos os clientes parecem ter o mesmo IP, e 30 senhas erradas bloqueiam o login de todos.** Testado com proxy local; o Tomcat só confia em proxies de rede privada, então outro caso exige ajustar `server.tomcat.remoteip.internal-proxies`.
 - [ ] Limite de tentativas compartilhado, se houver mais de um servidor. Hoje fica na memória e se perde ao reiniciar.
 
 ## 8. Decisões técnicas
@@ -192,7 +192,7 @@ A etapa 8, Qualidade, está concluída, exceto a conferência com leitor de tela
 - Sessão em cookie `HttpOnly`, de 15 minutos. O JavaScript nunca lê nem guarda credenciais.
 - CSRF pelo cookie `XSRF-TOKEN` e cabeçalho `X-XSRF-TOKEN`, que o Axios envia sozinho por estar na mesma origem. Por isso o desenvolvimento usa o proxy do Vite, sem CORS.
 - Senhas com BCrypt. Cada sessão só opera a própria conta.
-- Limites: 5 tentativas de login em 15 minutos por IP e conta; 30 consultas de titular em 10 minutos.
+- Limites de login em 15 minutos: 5 tentativas por IP e conta e 30 falhas por IP, somando todas as contas. Entrar com sucesso não gasta nem renova o limite por IP. No IPv6, vale a rede /64 (`EnderecoDeOrigem`). Consultas de titular: 30 em 10 minutos.
 - Fora do perfil `dev`, a API não inicia sem um banco configurado. É proposital: evita publicar as contas de teste.
 
 **Mocks**
@@ -217,6 +217,7 @@ A etapa 8, Qualidade, está concluída, exceto a conferência com leitor de tela
 | H2 perdeu um depósito já confirmado após encerramento forçado | `WRITE_DELAY=0` na URL do banco de desenvolvimento |
 | Foco do teclado se perdia após operação recusada e no fim da paginação | `aria-disabled` no lugar de `disabled` em `Button` (com `loading`) e `Pagination` |
 | Senha com acentos no limite do BCrypt aceitava texto a mais no fim | `SessaoController` mede a senha em bytes, não em caracteres; há teste |
+| Com o banco fora do ar, o login respondia "senha incorreta" | `SessaoController` trata só `BadCredentialsException`; o resto vira erro interno e vai para o log |
 | O jsdom não implementa `showModal` | Substituto em `src/test/setup.ts`; comportamento real conferido no Edge |
 | O MockMvc não devolvia o cookie `XSRF-TOKEN` | `SessaoHttpTest` testa a sessão por HTTP real |
 | Dependência circular entre os pacotes `conta` e `sessao` | Limitador movido para o pacote `limite` |

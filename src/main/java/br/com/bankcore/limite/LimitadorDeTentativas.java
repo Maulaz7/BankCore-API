@@ -34,6 +34,12 @@ public class LimitadorDeTentativas {
         return atual.tentativas() <= maximo;
     }
 
+    /** Desconta uma tentativa que não deve contar, sem renovar a janela. */
+    public void devolver(String chave) {
+        janelas.computeIfPresent(chave, (ignorada, janela) ->
+                janela.tentativas() <= 1 ? null : new Janela(janela.inicio(), janela.tentativas() - 1));
+    }
+
     public void limpar(String chave) {
         janelas.remove(chave);
     }

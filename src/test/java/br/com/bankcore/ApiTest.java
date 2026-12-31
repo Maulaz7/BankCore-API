@@ -109,6 +109,21 @@ class ApiTest {
                 .andExpect(jsonPath("$.codigo").value("MUITAS_TENTATIVAS"));
     }
 
+    @Test
+    void bloqueiaOEnderecoQueErraEmMuitasContas() throws Exception {
+        String atacante = "203.0.113.7";
+        for (int i = 0; i < 29; i++) {
+            entrarDe(atacante, 500_000 + i, "errada").andExpect(status().isUnauthorized());
+        }
+        // Acertar não gasta nem renova o limite
+        entrarDe(atacante, ana, SENHA).andExpect(status().isOk());
+        entrarDe(atacante, 600_000, "errada").andExpect(status().isUnauthorized());
+
+        entrarDe(atacante, bia, SENHA).andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.codigo").value("MUITAS_TENTATIVAS"));
+        entrarDe("203.0.113.8", bia, SENHA).andExpect(status().isOk());
+    }
+
     /** O BCrypt lê no máximo 72 bytes, e "é" ocupa dois. */
     @Test
     void recusaSenhaAcimaDoLimiteDoBCrypt() throws Exception {
@@ -225,6 +240,13 @@ class ApiTest {
     private ResultActions entrar(int numero, String senha) throws Exception {
         return mvc.perform(post("/api/sessao").with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(login(numero, senha)));
+    }
+
+    private ResultActions entrarDe(String endereco, int numero, String senha) throws Exception {
+        return mvc.perform(post("/api/sessao").with(csrf()).with(request -> {
+            request.setRemoteAddr(endereco);
+            return request;
+        }).contentType(MediaType.APPLICATION_JSON).content(login(numero, senha)));
     }
 
     private ResultActions enviar(String url, String corpo, String chave) throws Exception {

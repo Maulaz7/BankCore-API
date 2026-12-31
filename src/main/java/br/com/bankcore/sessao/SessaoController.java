@@ -4,6 +4,7 @@ import br.com.bankcore.conta.ContaService;
 import br.com.bankcore.conta.TitularResponse;
 import br.com.bankcore.erro.CodigoErro;
 import br.com.bankcore.erro.ErroDeNegocio;
+import br.com.bankcore.limite.EnderecoDeOrigem;
 import br.com.bankcore.limite.LimitadorDeTentativas;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,8 +14,8 @@ import java.time.Duration;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -37,7 +38,12 @@ class SessaoController {
     private final AuthenticationManager autenticador;
     private final SecurityContextRepository contextos;
     private final ContaService contas;
-    private final LimitadorDeTentativas tentativas = new LimitadorDeTentativas(5, Duration.ofMinutes(15));
+    private final LimitadorDeTentativas tentativasNaConta =
+            new LimitadorDeTentativas(5, Duration.ofMinutes(15));
+
+    /** Impede testar uma senha comum em muitas contas. Maior, porque clientes podem dividir o endereço. */
+    private final LimitadorDeTentativas falhasDoEndereco =
+            new LimitadorDeTentativas(30, Duration.ofMinutes(15));
 
     SessaoController(AuthenticationManager autenticador, SecurityContextRepository contextos, ContaService contas) {
         this.autenticador = autenticador;
@@ -58,17 +64,20 @@ class SessaoController {
         }
 
         // Inclui o endereço para que terceiros não bloqueiem o login do cliente
-        String chave = request.getRemoteAddr() + " " + login.numero();
-        if (!tentativas.permitir(chave)) {
+        String endereco = EnderecoDeOrigem.de(request.getRemoteAddr());
+        String chave = endereco + " " + login.numero();
+        if (!tentativasNaConta.permitir(chave) || !falhasDoEndereco.permitir(endereco)) {
             throw new ErroDeNegocio(CodigoErro.MUITAS_TENTATIVAS);
         }
         try {
             autenticador.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(login.numero().toString(), login.senha()));
-        } catch (AuthenticationException erro) {
+        } catch (BadCredentialsException erro) {
+            // Outras falhas, como o banco fora do ar, não são culpa da senha: seguem como erro interno
             throw new ErroDeNegocio(CodigoErro.CREDENCIAIS_INVALIDAS);
         }
-        tentativas.limpar(chave);
+        tentativasNaConta.limpar(chave);
+        falhasDoEndereco.devolver(endereco);
 
         // Um identificador de sessão conhecido antes do login não vale depois dele
         if (request.getSession(false) != null) {
