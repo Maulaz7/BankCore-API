@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
 
 /**
@@ -10,7 +10,8 @@ export function useFocusOnNavigation(container: RefObject<HTMLElement | null>) {
   const navigationType = useNavigationType()
   const focusedPath = useRef<string>(undefined)
 
-  useEffect(() => {
+  // Layout effect: focus moves together with the new page, never after the customer starts typing
+  useLayoutEffect(() => {
     const isPageLoad = focusedPath.current === undefined && navigationType === 'POP'
     // Same path: only the query changed, such as a filter
     const isSamePage = focusedPath.current === pathname

@@ -8,7 +8,7 @@ Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do back
 
 ## 1. Objetivo
 
-Construir uma aplicação bancária profissional, com código limpo, organizado, reutilizável e de fácil manutenção. Este repositório reúne:
+Construir uma aplicação bancária profissional, com código limpo, organizado, reutilizável e de fácil manutenção, para servir de **portfólio**. O dinheiro é fictício. Este repositório reúne:
 
 - **Backend** (raiz do repositório): API REST em Java.
 - **Frontend** (`bankcore-frontend/`): aplicação React separada, que consome a API.
@@ -147,7 +147,7 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 - Ponta a ponta no Edge, no Firefox e no WebKit (motor do Safari), com a versão de produção (`npm run preview`) e a API real: login, depósito, saque, transferência, extrato e saída. No console, só o 401 esperado da checagem de sessão antes do login.
 - Layout conferido no Edge em 1280, 800 e 360 px, com os mocks.
 - Acessibilidade no Edge, no Firefox e no WebKit em 1280, 800, 360 e 320 px, com os mocks: nenhuma violação no axe-core, incluindo contraste.
-- Abertura de conta e troca de senha no Edge em 1280, 800 e 320 px, com a API real no PostgreSQL, também sem violações. Ainda não conferidas no Firefox e no WebKit.
+- Abertura de conta e troca de senha no Edge, no Firefox e no WebKit em 1280, 800 e 320 px, com a API real no PostgreSQL, também sem violações.
 - Carregamento da versão de produção no Edge, com API simulada, em celular simulado (1,6 Mbps, 150 ms de latência, CPU 4x mais lenta): login em 1,2 s na primeira visita, 0,27 s com cache e 0,45 s após uma atualização. Nenhum salto de layout.
 
 **Não testado:** Safari em um Mac ou iPhone e leitor de tela real (NVDA, VoiceOver).
@@ -168,7 +168,8 @@ A etapa 10, Cadastro e troca de senha, está concluída. Escolha a próxima etap
 
 **Pendências conhecidas, fora das etapas planejadas**
 
-- [ ] Recuperação de senha e do número da conta. Exige um contato confirmado, como e-mail. Hoje, quem esquecer perde o acesso.
+- [ ] Portfólio: `README.md` na raiz, com capturas de tela, e demonstração publicada, com aviso de dinheiro fictício.
+- [ ] Só para uso real: recuperação de senha e do número da conta. Exige um contato confirmado, como e-mail. Hoje, quem esquecer perde o acesso.
 - [ ] CPF e verificação de identidade. Hoje qualquer pessoa abre quantas contas quiser, até 10 por hora por IP.
 - [ ] Depósito real: hoje o cliente credita qualquer valor na própria conta.
 - [ ] Banco de produção: criar o servidor, com backup e conexão criptografada. A API já está pronta e cria as tabelas ao iniciar.
@@ -238,6 +239,7 @@ A etapa 10, Cadastro e troca de senha, está concluída. Escolha a próxima etap
 | Foco do teclado se perdia após operação recusada e no fim da paginação | `aria-disabled` no lugar de `disabled` em `Button` (com `loading`) e `Pagination` |
 | Senha com acentos no limite do BCrypt aceitava texto a mais no fim | `SessaoController` mede a senha em bytes, não em caracteres; há teste |
 | Com o banco fora do ar, o login respondia "senha incorreta" | `SessaoController` trata só `BadCredentialsException`; o resto vira erro interno e vai para o log |
+| O foco ia para o título até 30 ms depois da troca de página e podia sair do campo em que o cliente já digitava | `useFocusOnNavigation` usa `useLayoutEffect`: o foco muda junto com a página |
 | O jsdom não implementa `showModal` | Substituto em `src/test/setup.ts`; comportamento real conferido no Edge |
 | O MockMvc não devolvia o cookie `XSRF-TOKEN` | `SessaoHttpTest` testa a sessão por HTTP real |
 | Dependência circular entre os pacotes `conta` e `sessao` | Limitador movido para o pacote `limite` |
