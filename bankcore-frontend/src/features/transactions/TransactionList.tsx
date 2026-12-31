@@ -54,7 +54,8 @@ export function TransactionList({
   }
 
   return (
-    <ul className={styles.list}>
+    // Safari drops the list semantics of a styled list unless the role is explicit
+    <ul role="list" className={styles.list}>
       {itens.map((transaction) => (
         <TransactionItem key={transaction.id} transaction={transaction} />
       ))}

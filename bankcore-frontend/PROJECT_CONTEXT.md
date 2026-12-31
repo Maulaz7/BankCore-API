@@ -2,7 +2,7 @@
 
 Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
 
-**Situação:** etapas 0 a 7 concluídas; a etapa 8 (qualidade) ainda não começou. O repositório (branch `master`) **não tem nenhum commit**.
+**Situação:** etapas 0 a 7 concluídas; etapa 8 (qualidade) em andamento, com a parte 8.1 (acessibilidade) concluída. O primeiro commit está na branch `master`, sem repositório remoto.
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -127,32 +127,31 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 | 5. Operações | depósito, saque, transferência e extrato com filtro e paginação |
 | 6. Autenticação | login, rotas protegidas, expiração e saída |
 | 7. Integração | API em Spring Boot e frontend funcionando com ela |
+| 8.1 Acessibilidade | auditoria WCAG 2.2 AA com axe-core e teclado; foco corrigido na navegação, nas operações e na paginação |
 
 **Última verificação (31/12/2026):**
 
-- Frontend: 70 de 70 testes, lint e checagem de tipos sem erros.
+- Frontend: 72 de 72 testes, lint e checagem de tipos sem erros.
 - Backend: 33 de 33 testes, incluindo operações simultâneas.
 - Ponta a ponta no Edge, com a API real: login, depósito, saque, transferência, extrato e saída, sem erros no console.
 - Layout conferido no Edge em 1280, 800 e 360 px, com os mocks.
+- Acessibilidade no Edge em 1280, 800, 360 e 320 px, com os mocks: nenhuma violação no axe-core, incluindo contraste.
 
-**Não testado:** Firefox, Safari e PostgreSQL.
+**Não testado:** Firefox, Safari, PostgreSQL e leitor de tela real (NVDA, VoiceOver).
 
 ## 6. Etapa atual
 
-A etapa 7 está concluída. A próxima é a **etapa 8, Qualidade**, que foi proposta, mas **aguarda aprovação**; nada dela foi iniciado.
+Etapa 8, Qualidade. A parte 8.1 está concluída. A próxima é a **8.2, Desempenho**, que aguarda aprovação.
 
 ## 7. Próximas tarefas
 
-**Antes de continuar**
-
-- [ ] Fazer o primeiro commit, com backend e frontend. O índice do git ainda guarda versões antigas de alguns arquivos: revise com `git status` antes.
-
 **Etapa 8, Qualidade**
 
-- [ ] Auditoria de acessibilidade (teclado, leitor de tela, contraste).
-- [ ] Análise de desempenho e do tamanho do bundle.
-- [ ] Trocar o `README.md` do frontend, que ainda é o do template do Vite.
-- [ ] Revisão final do código e dos testes; conferir em Firefox e Safari.
+- [x] 8.1 Auditoria de acessibilidade (teclado, contraste, estrutura).
+- [ ] Conferir com um leitor de tela real, como o NVDA.
+- [ ] 8.2 Análise de desempenho e do tamanho do bundle.
+- [ ] 8.3 Trocar o `README.md` do frontend, que ainda é o do template do Vite.
+- [ ] 8.4 Revisão final do código e dos testes; conferir em Firefox e Safari. Já anotado: `SENHA_MAXIMA` é descrita em bytes, mas `SessaoController` conta caracteres; o `groupId` do `pom.xml` ainda é `org.example`.
 
 **Pendências conhecidas, fora das etapas planejadas**
 
@@ -192,6 +191,8 @@ A etapa 7 está concluída. A próxima é a **etapa 8, Qualidade**, que foi prop
 
 - Filtro e página do extrato ficam na URL e sobrevivem à recarga.
 - O modal usa o `<dialog>` nativo, que já cuida do foco e da tecla Esc.
+- Ao trocar de página, `useFocusOnNavigation` leva o foco ao `h1`. Toda página precisa de um `h1` com `tabIndex={-1}`; o `PageHeader` já traz.
+- Um botão que pode ficar inativo enquanto tem o foco usa `aria-disabled` e ignora o clique. Com `disabled`, o navegador descarta o foco.
 
 ## 9. Problemas encontrados e soluções
 
@@ -202,6 +203,7 @@ A etapa 7 está concluída. A próxima é a **etapa 8, Qualidade**, que foi prop
 | Falha de login sugeria "confira o extrato" | A mensagem só aparece em requisições com `Idempotency-Key` |
 | Lista do dashboard saltava 19 px ao terminar de carregar | Alturas do esqueleto igualadas às do conteúdo |
 | H2 perdeu um depósito já confirmado após encerramento forçado | `WRITE_DELAY=0` na URL do banco de desenvolvimento |
+| Foco do teclado se perdia após operação recusada e no fim da paginação | `aria-disabled` no lugar de `disabled` em `Button` (com `loading`) e `Pagination` |
 | O jsdom não implementa `showModal` | Substituto em `src/test/setup.ts`; comportamento real conferido no Edge |
 | O MockMvc não devolvia o cookie `XSRF-TOKEN` | `SessaoHttpTest` testa a sessão por HTTP real |
 | Dependência circular entre os pacotes `conta` e `sessao` | Limitador movido para o pacote `limite` |
@@ -214,5 +216,5 @@ A etapa 7 está concluída. A próxima é a **etapa 8, Qualidade**, que foi prop
 
 1. Leia este arquivo e confira `git status`.
 2. Rode `npm test` e `npm run lint` no frontend e `.\mvnw clean verify` na raiz do repositório.
-3. Resolva o primeiro commit e confirme o escopo da etapa 8 antes de alterar código.
+3. Confirme a próxima parte da etapa 8 antes de alterar código.
 4. Trabalhe uma etapa por vez, com aprovação antes de cada uma, e atualize este documento ao concluir.

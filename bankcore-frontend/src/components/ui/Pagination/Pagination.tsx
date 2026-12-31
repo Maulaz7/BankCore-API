@@ -12,13 +12,17 @@ type PaginationProps = {
 export function Pagination({ page, totalPages, onPageChange }: PaginationProps) {
   if (totalPages <= 1) return null
 
+  const isFirst = page <= 1
+  const isLast = page >= totalPages
+
+  // aria-disabled instead of disabled: reaching the last page must not drop keyboard focus
   return (
     <nav aria-label="Paginação" className={styles.pagination}>
       <IconButton
         icon={ChevronLeft}
         label="Página anterior"
-        disabled={page <= 1}
-        onClick={() => onPageChange(page - 1)}
+        aria-disabled={isFirst || undefined}
+        onClick={() => !isFirst && onPageChange(page - 1)}
       />
       <span aria-live="polite">
         Página {page} de {totalPages}
@@ -26,8 +30,8 @@ export function Pagination({ page, totalPages, onPageChange }: PaginationProps) 
       <IconButton
         icon={ChevronRight}
         label="Próxima página"
-        disabled={page >= totalPages}
-        onClick={() => onPageChange(page + 1)}
+        aria-disabled={isLast || undefined}
+        onClick={() => !isLast && onPageChange(page + 1)}
       />
     </nav>
   )

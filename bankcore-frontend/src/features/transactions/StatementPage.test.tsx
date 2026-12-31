@@ -18,6 +18,12 @@ it('changes page through the URL', async () => {
   await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(4))
   expect(screen.getByText('Página 2 de 2')).toBeInTheDocument()
   expect(router.state.location.search).toBe('?pagina=2')
+
+  // Last page: the button stops working but keeps keyboard focus
+  const next = screen.getByRole('button', { name: 'Próxima página' })
+  expect(next).toHaveFocus()
+  await userEvent.click(next)
+  expect(router.state.location.search).toBe('?pagina=2')
 })
 
 it('filters by type and returns to the first page', async () => {

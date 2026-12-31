@@ -7,7 +7,10 @@ type ButtonProps = ComponentProps<'button'> & {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
   size?: 'sm' | 'md'
   icon?: LucideIcon
-  /** Shows a spinner and blocks clicks, so an operation is not sent twice. */
+  /**
+   * Shows a spinner and blocks clicks, so an operation is not sent twice.
+   * Not `disabled`, which would drop keyboard focus in the middle of the operation.
+   */
   loading?: boolean
   fullWidth?: boolean
 }
@@ -21,6 +24,7 @@ export function Button({
   type = 'button',
   disabled,
   className,
+  onClick,
   children,
   ...props
 }: ButtonProps) {
@@ -30,8 +34,14 @@ export function Button({
     <button
       {...props}
       type={type}
-      disabled={disabled || loading}
+      disabled={disabled}
+      aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
+      onClick={(event) => {
+        // Also stops the form submission, including the one started by Enter
+        if (loading) event.preventDefault()
+        else onClick?.(event)
+      }}
       className={cx(
         styles.button,
         styles[variant],

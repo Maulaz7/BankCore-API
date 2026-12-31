@@ -6,7 +6,7 @@ import styles from './Sidebar.module.css'
 /** Full on desktop, icons only on tablet, hidden on mobile (see MobileMenu). */
 export function Sidebar() {
   return (
-    <div className={styles.sidebar}>
+    <header className={styles.sidebar}>
       <div className={styles.brand}>
         <Brand />
       </div>
@@ -14,6 +14,6 @@ export function Sidebar() {
         <MainNav />
       </div>
       <UserPanel />
-    </div>
+    </header>
   )
 }

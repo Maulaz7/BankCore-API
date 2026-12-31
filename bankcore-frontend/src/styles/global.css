@@ -44,6 +44,18 @@ textarea {
   outline-offset: 2px;
 }
 
+/* Receives focus after a navigation, but is not interactive */
+h1:focus {
+  outline: none;
+}
+
+/* Keeps focused elements clear of the sticky mobile Header */
+@media (max-width: 639px) {
+  :root {
+    scroll-padding-top: 4.5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

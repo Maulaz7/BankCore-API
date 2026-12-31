@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router'
+import { useFocusOnNavigation } from '@/hooks/useFocusOnNavigation'
 import { Header } from './Header'
 import { MobileMenu } from './MobileMenu'
 import { Sidebar } from './Sidebar'
@@ -7,6 +8,8 @@ import styles from './AppLayout.module.css'
 
 export function AppLayout() {
   const menuRef = useRef<HTMLDialogElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
+  useFocusOnNavigation(mainRef)
 
   return (
     <div className={styles.layout}>
@@ -17,7 +20,7 @@ export function AppLayout() {
       <MobileMenu ref={menuRef} />
       <div className={styles.body}>
         <Header onOpenMenu={() => menuRef.current?.showModal()} />
-        <main id="conteudo" tabIndex={-1} className={styles.main}>
+        <main ref={mainRef} id="conteudo" tabIndex={-1} className={styles.main}>
           <Outlet />
         </main>
       </div>

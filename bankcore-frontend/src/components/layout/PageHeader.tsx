@@ -13,7 +13,9 @@ export function PageHeader({ title, description, action }: PageHeaderProps) {
     <div className={styles.pageHeader}>
       <title>{`${title} | BankCore`}</title>
       <div>
-        <h1 className={styles.title}>{title}</h1>
+        <h1 tabIndex={-1} className={styles.title}>
+          {title}
+        </h1>
         {description && <p className={styles.description}>{description}</p>}
       </div>
       {action}

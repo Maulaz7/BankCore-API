@@ -13,7 +13,7 @@
     background-color var(--transition-fast),
     border-color var(--transition-fast);
 
-  &:disabled {
+  &:is(:disabled, [aria-disabled='true']) {
     opacity: 0.55;
     cursor: not-allowed;
   }
@@ -42,7 +42,7 @@
   background: var(--color-accent);
   color: var(--color-on-accent);
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--color-accent-hover);
   }
 }
@@ -50,7 +50,7 @@
 .secondary {
   border-color: var(--color-border-strong);
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--color-surface-hover);
   }
 }
@@ -58,7 +58,7 @@
 .ghost {
   color: var(--color-accent-text);
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--color-surface-hover);
   }
 }
@@ -67,7 +67,7 @@
   background: var(--color-danger);
   color: var(--color-on-accent);
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--color-danger-hover);
   }
 }

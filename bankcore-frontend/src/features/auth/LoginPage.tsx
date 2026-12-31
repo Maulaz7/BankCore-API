@@ -7,6 +7,7 @@ import { FormField } from '@/components/ui/FormField/FormField'
 import { Input } from '@/components/ui/Input/Input'
 import { PasswordInput } from '@/components/ui/PasswordInput/PasswordInput'
 import { paths } from '@/config/paths'
+import { useFocusOnNavigation } from '@/hooks/useFocusOnNavigation'
 import { toApiError } from '@/services/apiError'
 import styles from './LoginPage.module.css'
 import { useSession } from './sessionContext'
@@ -20,12 +21,14 @@ type FormErrors = {
 export function LoginPage() {
   const { state, signIn } = useSession()
   const location = useLocation()
+  const pageRef = useRef<HTMLElement>(null)
   const accountRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
   const [account, setAccount] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FormErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  useFocusOnNavigation(pageRef)
 
   if (state.status === 'authenticated') {
     // Set by RequireSession, so it is always a page of this app
@@ -60,11 +63,13 @@ export function LoginPage() {
   const hasExpired = state.status === 'anonymous' && state.reason === 'expired'
 
   return (
-    <main className={styles.page}>
+    <main ref={pageRef} className={styles.page}>
       <title>Entrar | BankCore</title>
       <div className={styles.panel}>
         <Brand />
-        <h1 className={styles.title}>Entre na sua conta</h1>
+        <h1 tabIndex={-1} className={styles.title}>
+          Entre na sua conta
+        </h1>
         <form noValidate onSubmit={handleSubmit} className={styles.form}>
           {errors.form ? (
             <Alert>{errors.form}</Alert>
