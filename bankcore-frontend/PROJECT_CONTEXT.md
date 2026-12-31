@@ -2,7 +2,7 @@
 
 Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
 
-**Situação:** etapas 0 a 7 concluídas; etapa 8 (qualidade) em andamento, com a parte 8.1 (acessibilidade) concluída. O primeiro commit está na branch `master`, sem repositório remoto.
+**Situação:** etapas 0 a 7 concluídas; etapa 8 (qualidade) em andamento, com as partes 8.1 (acessibilidade) e 8.2 (desempenho) concluídas. O código está na branch `master`, sem repositório remoto.
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -128,6 +128,7 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 | 6. Autenticação | login, rotas protegidas, expiração e saída |
 | 7. Integração | API em Spring Boot e frontend funcionando com ela |
 | 8.1 Acessibilidade | auditoria WCAG 2.2 AA com axe-core e teclado; foco corrigido na navegação, nas operações e na paginação |
+| 8.2 Desempenho | bundle e carregamento medidos; bibliotecas em arquivo próprio |
 
 **Última verificação (31/12/2026):**
 
@@ -136,12 +137,13 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 - Ponta a ponta no Edge, com a API real: login, depósito, saque, transferência, extrato e saída, sem erros no console.
 - Layout conferido no Edge em 1280, 800 e 360 px, com os mocks.
 - Acessibilidade no Edge em 1280, 800, 360 e 320 px, com os mocks: nenhuma violação no axe-core, incluindo contraste.
+- Carregamento da versão de produção no Edge, com API simulada, em celular simulado (1,6 Mbps, 150 ms de latência, CPU 4x mais lenta): login em 1,2 s na primeira visita, 0,27 s com cache e 0,45 s após uma atualização. Nenhum salto de layout.
 
 **Não testado:** Firefox, Safari, PostgreSQL e leitor de tela real (NVDA, VoiceOver).
 
 ## 6. Etapa atual
 
-Etapa 8, Qualidade. A parte 8.1 está concluída. A próxima é a **8.2, Desempenho**, que aguarda aprovação.
+Etapa 8, Qualidade. As partes 8.1 e 8.2 estão concluídas. A próxima é a **8.3, README do frontend**, que aguarda aprovação.
 
 ## 7. Próximas tarefas
 
@@ -149,7 +151,7 @@ Etapa 8, Qualidade. A parte 8.1 está concluída. A próxima é a **8.2, Desempe
 
 - [x] 8.1 Auditoria de acessibilidade (teclado, contraste, estrutura).
 - [ ] Conferir com um leitor de tela real, como o NVDA.
-- [ ] 8.2 Análise de desempenho e do tamanho do bundle.
+- [x] 8.2 Análise de desempenho e do tamanho do bundle.
 - [ ] 8.3 Trocar o `README.md` do frontend, que ainda é o do template do Vite.
 - [ ] 8.4 Revisão final do código e dos testes; conferir em Firefox e Safari. Já anotado: `SENHA_MAXIMA` é descrita em bytes, mas `SessaoController` conta caracteres; o `groupId` do `pom.xml` ainda é `org.example`.
 
@@ -157,7 +159,7 @@ Etapa 8, Qualidade. A parte 8.1 está concluída. A próxima é a **8.2, Desempe
 
 - [ ] Cadastro de clientes e troca de senha. Hoje as contas só são criadas no perfil `dev`.
 - [ ] Banco de produção: adicionar o driver do PostgreSQL e testar as migrações nele.
-- [ ] Publicação: HTTPS, variáveis `BANKCORE_DB_URL`, `BANKCORE_DB_USER` e `BANKCORE_DB_PASSWORD`, e frontend e API na mesma origem.
+- [ ] Publicação: HTTPS, variáveis `BANKCORE_DB_URL`, `BANKCORE_DB_USER` e `BANKCORE_DB_PASSWORD`, e frontend e API na mesma origem. O servidor precisa enviar gzip ou Brotli, `Cache-Control: max-age=31536000, immutable` para `/assets/` e `no-cache` para o `index.html`.
 - [ ] Limite de tentativas compartilhado, se houver mais de um servidor. Hoje fica na memória e se perde ao reiniciar.
 
 ## 8. Decisões técnicas
@@ -168,6 +170,11 @@ Etapa 8, Qualidade. A parte 8.1 está concluída. A próxima é a **8.2, Desempe
 - Frontend com código em inglês; textos da interface e campos da API em português. Backend em português.
 - CSS Modules com tokens, sem biblioteca de componentes.
 - Sem biblioteca de estado global ou de cache: `useQuery` e contextos próprios atendem ao tamanho atual.
+
+**Desempenho**
+
+- As páginas ficam no mesmo arquivo, sem carregamento sob demanda. React, React Router e Axios são cerca de 90% do JavaScript: dividir por página economizaria só 5 kB e deixou a primeira visita de 0,1 a 0,3 s mais lenta. Reavalie se uma página trouxer uma biblioteca pesada, como a de gráficos.
+- As bibliotecas ficam em `vendor`, separadas do código do app (`vite.config.ts`). Após uma atualização, quem já usou o sistema baixa cerca de 11 kB em vez de 135 kB, desde que o servidor envie os cabeçalhos de cache.
 
 **Dinheiro e operações**
 

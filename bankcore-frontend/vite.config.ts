@@ -12,6 +12,15 @@ export default defineConfig({
     // Reads the "@/*" alias from tsconfig.app.json
     tsconfigPaths: true,
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Libraries change less often than the app: after a release, returning
+        // customers download only the app code. Splitting by page was slower.
+        codeSplitting: { groups: [{ name: 'vendor', test: /node_modules/ }] },
+      },
+    },
+  },
   server: {
     // Same origin in development, so the Java API needs no CORS setup
     proxy: { '/api': 'http://localhost:8080' },
