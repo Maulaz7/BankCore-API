@@ -2,7 +2,7 @@
 
 Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
 
-**Situação:** etapas 0 a 8 concluídas, mais o limite de login por IP; falta conferir com um leitor de tela real. O código está na branch `master`, sem repositório remoto.
+**Situação:** etapas 0 a 9 concluídas; falta conferir com um leitor de tela real. O código está na branch `master`, sem repositório remoto.
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -50,7 +50,7 @@ Os demais tokens (bordas, status, tipografia, espaçamento, raios) derivam dessa
 
 **Frontend:** React 19.3, TypeScript 7.1 (strict), Vite 8.4, React Router 8.5, Axios 1.23, Lucide React 1.98, CSS Modules. Testes com Vitest 5.1, Testing Library e jsdom; lint com oxlint.
 
-**Backend:** Java 21, Spring Boot 4.2.1 (Web MVC, Data JPA, Security, Flyway), H2, Maven Wrapper.
+**Backend:** Java 21, Spring Boot 4.2.1 (Web MVC, Data JPA, Security, Flyway), PostgreSQL 18 em produção e nos testes, H2 no desenvolvimento, Maven Wrapper.
 
 ## 4. Estrutura de pastas
 
@@ -132,22 +132,24 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 | 8.3 README | guia do frontend, com os passos testados em um clone limpo |
 | 8.4 Revisão final | limite da senha corrigido, novos testes, Firefox e WebKit conferidos |
 | Limite de login por IP | falhas de um mesmo endereço contam juntas, qualquer que seja a conta |
+| 9. PostgreSQL | driver e migrações; testes de integração em um PostgreSQL real |
 
 **Última verificação (31/12/2026):**
 
 - Frontend: 72 de 72 testes, lint e checagem de tipos sem erros.
-- Backend: 42 de 42 testes no Java 21, incluindo operações simultâneas.
+- Backend: 43 de 43 testes no Java 21: 26 no PostgreSQL 18.7, incluindo operações simultâneas, 1 no H2 e 16 sem banco.
+- Modo de produção com PostgreSQL local e usuário sem privilégios: migração, operações, reinício após encerramento forçado e recuperação depois de queda do banco.
 - `npm audit`: nenhuma vulnerabilidade conhecida.
 - Ponta a ponta no Edge, no Firefox e no WebKit (motor do Safari), com a versão de produção (`npm run preview`) e a API real: login, depósito, saque, transferência, extrato e saída. No console, só o 401 esperado da checagem de sessão antes do login.
 - Layout conferido no Edge em 1280, 800 e 360 px, com os mocks.
 - Acessibilidade no Edge, no Firefox e no WebKit em 1280, 800, 360 e 320 px, com os mocks: nenhuma violação no axe-core, incluindo contraste.
 - Carregamento da versão de produção no Edge, com API simulada, em celular simulado (1,6 Mbps, 150 ms de latência, CPU 4x mais lenta): login em 1,2 s na primeira visita, 0,27 s com cache e 0,45 s após uma atualização. Nenhum salto de layout.
 
-**Não testado:** Safari em um Mac ou iPhone, PostgreSQL e leitor de tela real (NVDA, VoiceOver).
+**Não testado:** Safari em um Mac ou iPhone e leitor de tela real (NVDA, VoiceOver).
 
 ## 6. Etapa atual
 
-A etapa 8, Qualidade, está concluída, exceto a conferência com leitor de tela. Escolha a próxima etapa entre as pendências abaixo.
+A etapa 9, PostgreSQL, está concluída. Escolha a próxima etapa entre as pendências abaixo.
 
 ## 7. Próximas tarefas
 
@@ -162,7 +164,7 @@ A etapa 8, Qualidade, está concluída, exceto a conferência com leitor de tela
 **Pendências conhecidas, fora das etapas planejadas**
 
 - [ ] Cadastro de clientes e troca de senha. Hoje as contas só são criadas no perfil `dev`.
-- [ ] Banco de produção: adicionar o driver do PostgreSQL e testar as migrações nele.
+- [ ] Banco de produção: criar o servidor, com backup e conexão criptografada. A API já está pronta e cria as tabelas ao iniciar.
 - [ ] Publicação: HTTPS, variáveis `BANKCORE_DB_URL`, `BANKCORE_DB_USER` e `BANKCORE_DB_PASSWORD`, e frontend e API na mesma origem. O servidor precisa enviar gzip ou Brotli, `Cache-Control: max-age=31536000, immutable` para `/assets/` e `no-cache` para o `index.html`.
 - [ ] Atrás de um proxy, definir `SERVER_FORWARD_HEADERS_STRATEGY=native`. **Sem isso, todos os clientes parecem ter o mesmo IP, e 30 senhas erradas bloqueiam o login de todos.** Testado com proxy local; o Tomcat só confia em proxies de rede privada, então outro caso exige ajustar `server.tomcat.remoteip.internal-proxies`.
 - [ ] Limite de tentativas compartilhado, se houver mais de um servidor. Hoje fica na memória e se perde ao reiniciar.
@@ -186,6 +188,12 @@ A etapa 8, Qualidade, está concluída, exceto a conferência com leitor de tela
 - No frontend, valores são strings decimais e as contas são feitas em centavos inteiros (`src/utils/money.ts`). Nunca use `number` com casas decimais para dinheiro. No backend, `BigDecimal`.
 - `useOperation` bloqueia o clique duplo. Se o resultado for desconhecido (queda de rede, erro 5xx), reenviar os mesmos dados reutiliza a chave de idempotência, e a API não repete a operação.
 - A API bloqueia as contas em ordem fixa durante a operação: saques simultâneos não passam do saldo, e transferências cruzadas não travam.
+
+**Banco de dados**
+
+- Os testes de integração usam o mesmo banco da produção. O `embedded-postgres` baixa o PostgreSQL pelo Maven na primeira execução e o encerra no fim; nada é instalado. A versão fica em `postgres-de-teste.version`, no `pom.xml`: mantenha igual à de produção.
+- O desenvolvimento continua no H2, que não exige instalação. Por isso, cada migração precisa funcionar nos dois bancos; `PerfilDeDesenvolvimentoTest` confere o H2.
+- Exemplo de `BANKCORE_DB_URL`: `jdbc:postgresql://servidor:5432/bankcore`. O usuário só precisa ser dono do banco.
 
 **Segurança**
 

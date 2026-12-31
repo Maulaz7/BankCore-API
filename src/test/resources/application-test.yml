@@ -1,6 +1,0 @@
-spring:
-  datasource:
-    # Um banco em memória por contexto de teste
-    url: jdbc:h2:mem:${random.uuid};DB_CLOSE_DELAY=-1
-    username: sa
-    password: ""
