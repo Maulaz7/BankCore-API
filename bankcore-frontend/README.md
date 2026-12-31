@@ -1,32 +1,84 @@
-# React + TypeScript + Vite
+# BankCore: frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplicação web do BankCore. O cliente entra com o número da conta e a senha, vê o saldo, deposita, saca, transfere e consulta o extrato.
 
-Currently, two official plugins are available:
+Feita com React, TypeScript e Vite. Consome a API em Spring Boot que fica na raiz deste repositório, mas também roda sozinha, com dados simulados.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Como rodar
 
-## React Compiler
+Requisito: Node.js 22.22.2 ou superior na linha 22, 24.15 ou superior na linha 24, ou 26 em diante.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cd bankcore-frontend
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Abra http://localhost:5173 e entre com uma das contas de teste:
+
+| Conta | Titular | Senha |
+| --- | --- | --- |
+| `1001` | Sophia | `123456` |
+| `1002` | Guilherme | `123456` |
+
+Nesse modo não é preciso ter a API. Ao recarregar a página, a sessão continua, mas saldos e movimentações voltam ao início.
+
+### Com a API real
+
+Requisito adicional: Java 21 ou superior.
+
+1. Na raiz do repositório, inicie a API, que usa a porta 8080:
+
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+
+   No PowerShell, use `.\mvnw spring-boot:run`.
+
+2. Em outro terminal, inicie o frontend. Se o `npm run dev` estiver aberto, encerre-o antes.
+
+   ```bash
+   cd bankcore-frontend
+   npm run dev:api
+   ```
+
+As contas de teste são as mesmas. Os dados ficam gravados na pasta `data/`, na raiz do repositório. Para recomeçar do zero, pare a API e apague essa pasta.
+
+## Comandos
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Desenvolvimento com dados simulados |
+| `npm run dev:api` | Desenvolvimento com a API real |
+| `npm test` | Executa os testes uma vez |
+| `npm run test:watch` | Executa os testes a cada alteração |
+| `npm run lint` | Verifica o código com o oxlint |
+| `npm run build` | Checa os tipos e gera a versão de produção em `dist/` |
+| `npm run preview` | Abre a versão de produção em http://localhost:4173; precisa da API rodando |
+
+## Organização do código
+
+```text
+src/
+├── app/          # rotas, página de erro e 404
+├── features/     # uma pasta por funcionalidade: auth, accounts, dashboard, transactions, transfers
+├── components/   # ui/ (botões, campos, modal...) e layout/ (sidebar, header...)
+├── services/     # cliente HTTP, erros e dados simulados (mock/)
+├── hooks/        # consultas, operações, foco e preferências
+├── utils/        # dinheiro, datas e classes CSS
+├── styles/       # cores, espaçamentos e estilos globais
+├── config/       # caminhos das rotas
+└── test/         # apoio aos testes
+```
+
+O fluxo dos dados é página → hook → service → Axios.
+
+## Ao alterar o código
+
+- **Dinheiro:** valores são textos decimais (`"1500.00"`) e as contas são feitas em centavos inteiros, com `src/utils/money.ts`. Não use `number` com casas decimais.
+- **Operações:** depósito, saque e transferência passam pelo `useOperation`, que evita envios duplicados.
+- **Cores e espaçamentos:** use as variáveis de `src/styles/tokens.css`.
+- **Páginas novas:** use o `PageHeader`, que define o título da aba e recebe o foco do teclado ao navegar.
+- **Contrato da API:** se ele mudar, atualize também os services, os tipos e os dados simulados em `src/services/mock/`.
+
+O contrato da API, as decisões técnicas e as próximas tarefas estão em [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md).

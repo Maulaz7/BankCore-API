@@ -2,7 +2,7 @@
 
 Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
 
-**Situação:** etapas 0 a 7 concluídas; etapa 8 (qualidade) em andamento, com as partes 8.1 (acessibilidade) e 8.2 (desempenho) concluídas. O código está na branch `master`, sem repositório remoto.
+**Situação:** etapas 0 a 7 concluídas; etapa 8 (qualidade) em andamento, com as partes 8.1 (acessibilidade), 8.2 (desempenho) e 8.3 (README) concluídas. O código está na branch `master`, sem repositório remoto.
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -129,12 +129,13 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 | 7. Integração | API em Spring Boot e frontend funcionando com ela |
 | 8.1 Acessibilidade | auditoria WCAG 2.2 AA com axe-core e teclado; foco corrigido na navegação, nas operações e na paginação |
 | 8.2 Desempenho | bundle e carregamento medidos; bibliotecas em arquivo próprio |
+| 8.3 README | guia do frontend, com os passos testados em um clone limpo |
 
 **Última verificação (31/12/2026):**
 
 - Frontend: 72 de 72 testes, lint e checagem de tipos sem erros.
 - Backend: 33 de 33 testes, incluindo operações simultâneas.
-- Ponta a ponta no Edge, com a API real: login, depósito, saque, transferência, extrato e saída, sem erros no console.
+- Ponta a ponta no Edge, com a versão de produção (`npm run preview`) e a API real: login, depósito, saque, transferência, extrato e saída, sem erros no console.
 - Layout conferido no Edge em 1280, 800 e 360 px, com os mocks.
 - Acessibilidade no Edge em 1280, 800, 360 e 320 px, com os mocks: nenhuma violação no axe-core, incluindo contraste.
 - Carregamento da versão de produção no Edge, com API simulada, em celular simulado (1,6 Mbps, 150 ms de latência, CPU 4x mais lenta): login em 1,2 s na primeira visita, 0,27 s com cache e 0,45 s após uma atualização. Nenhum salto de layout.
@@ -143,7 +144,7 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 
 ## 6. Etapa atual
 
-Etapa 8, Qualidade. As partes 8.1 e 8.2 estão concluídas. A próxima é a **8.3, README do frontend**, que aguarda aprovação.
+Etapa 8, Qualidade. As partes 8.1 a 8.3 estão concluídas. A próxima é a **8.4, Revisão final**, que aguarda aprovação.
 
 ## 7. Próximas tarefas
 
@@ -152,8 +153,8 @@ Etapa 8, Qualidade. As partes 8.1 e 8.2 estão concluídas. A próxima é a **8.
 - [x] 8.1 Auditoria de acessibilidade (teclado, contraste, estrutura).
 - [ ] Conferir com um leitor de tela real, como o NVDA.
 - [x] 8.2 Análise de desempenho e do tamanho do bundle.
-- [ ] 8.3 Trocar o `README.md` do frontend, que ainda é o do template do Vite.
-- [ ] 8.4 Revisão final do código e dos testes; conferir em Firefox e Safari. Já anotado: `SENHA_MAXIMA` é descrita em bytes, mas `SessaoController` conta caracteres; o `groupId` do `pom.xml` ainda é `org.example`.
+- [x] 8.3 Trocar o `README.md` do frontend, que era o do template do Vite.
+- [ ] 8.4 Revisão final do código e dos testes; conferir em Firefox e Safari. Já anotado: `SENHA_MAXIMA` é descrita em bytes, mas `SessaoController` conta caracteres; o `groupId` do `pom.xml` ainda é `org.example`; um comentário em `mockBank.ts` cita `Main.java`, mas os saldos iniciais estão em `DadosDeDesenvolvimento.java`.
 
 **Pendências conhecidas, fora das etapas planejadas**
 
