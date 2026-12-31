@@ -136,6 +136,7 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 | Limite de login por IP | falhas de um mesmo endereço contam juntas, qualquer que seja a conta |
 | 9. PostgreSQL | driver e migrações; testes de integração em um PostgreSQL real |
 | 10. Cadastro e senha | abertura de conta com número sorteado; troca de senha que encerra as outras sessões |
+| 11. Apresentação | `README.md` na raiz, com capturas em `docs/imagens/`; refaça-as se o visual mudar |
 
 **Última verificação (31/12/2026):**
 
@@ -168,7 +169,7 @@ A etapa 10, Cadastro e troca de senha, está concluída. Escolha a próxima etap
 
 **Pendências conhecidas, fora das etapas planejadas**
 
-- [ ] Portfólio: `README.md` na raiz, com capturas de tela, e demonstração publicada, com aviso de dinheiro fictício.
+- [ ] Portfólio: demonstração publicada, com aviso de dinheiro fictício, e repositório público.
 - [ ] Só para uso real: recuperação de senha e do número da conta. Exige um contato confirmado, como e-mail. Hoje, quem esquecer perde o acesso.
 - [ ] CPF e verificação de identidade. Hoje qualquer pessoa abre quantas contas quiser, até 10 por hora por IP.
 - [ ] Depósito real: hoje o cliente credita qualquer valor na própria conta.
