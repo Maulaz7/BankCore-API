@@ -167,6 +167,7 @@ A etapa 10, Cadastro e troca de senha, está concluída. Escolha a próxima etap
 
 **Pendências conhecidas, fora das etapas planejadas**
 
+- [ ] Criar o repositório no GitHub e enviar o código: hoje ele só existe na máquina de desenvolvimento. Os testes automáticos já estão em `.github/workflows/testes.yml` e rodam a cada envio para `master` e em pull requests; falta a primeira execução.
 - [ ] Recuperação de senha e do número da conta. Exige um contato confirmado, como e-mail. Hoje, quem esquecer perde o acesso.
 - [ ] CPF e verificação de identidade. Hoje qualquer pessoa abre quantas contas quiser, até 10 por hora por IP.
 - [ ] Depósito real: hoje o cliente credita qualquer valor na própria conta.
