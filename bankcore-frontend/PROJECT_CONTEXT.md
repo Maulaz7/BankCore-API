@@ -2,7 +2,7 @@
 
 Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
 
-**Situação:** etapas 0 a 10 concluídas; falta conferir com um leitor de tela real. O código está na branch `master`, sem repositório remoto.
+**Situação:** etapas 0 a 10 concluídas; falta conferir com um leitor de tela real. O código está na branch `master` do repositório privado [Maulaz7/BankCore-API](https://github.com/Maulaz7/BankCore-API).
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -143,6 +143,7 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 - Backend: 61 de 61 testes no Java 21: 44 no PostgreSQL 18.7, incluindo operações simultâneas, 1 no H2 e 16 sem banco.
 - Modo de produção com PostgreSQL local e usuário sem privilégios: migração, operações, reinício após encerramento forçado e recuperação depois de queda do banco.
 - `npm audit`: nenhuma vulnerabilidade conhecida.
+- GitHub Actions (Linux): testes do backend e do frontend, lint e build passaram. Rodam a cada envio para `master` e em pull requests (`.github/workflows/testes.yml`).
 - Ponta a ponta no Edge, no Firefox e no WebKit (motor do Safari), com a versão de produção (`npm run preview`) e a API real: login, depósito, saque, transferência, extrato e saída. No console, só o 401 esperado da checagem de sessão antes do login.
 - Layout conferido no Edge em 1280, 800 e 360 px, com os mocks.
 - Acessibilidade no Edge, no Firefox e no WebKit em 1280, 800, 360 e 320 px, com os mocks: nenhuma violação no axe-core, incluindo contraste.
@@ -167,7 +168,6 @@ A etapa 10, Cadastro e troca de senha, está concluída. Escolha a próxima etap
 
 **Pendências conhecidas, fora das etapas planejadas**
 
-- [ ] Criar o repositório no GitHub e enviar o código: hoje ele só existe na máquina de desenvolvimento. Os testes automáticos já estão em `.github/workflows/testes.yml` e rodam a cada envio para `master` e em pull requests; falta a primeira execução.
 - [ ] Recuperação de senha e do número da conta. Exige um contato confirmado, como e-mail. Hoje, quem esquecer perde o acesso.
 - [ ] CPF e verificação de identidade. Hoje qualquer pessoa abre quantas contas quiser, até 10 por hora por IP.
 - [ ] Depósito real: hoje o cliente credita qualquer valor na própria conta.
@@ -248,7 +248,7 @@ A etapa 10, Cadastro e troca de senha, está concluída. Escolha a próxima etap
 
 ## Como retomar
 
-1. Leia este arquivo e confira `git status`.
+1. Leia este arquivo, confira `git status` e o resultado dos testes no GitHub (`gh run list`).
 2. Rode `npm test` e `npm run lint` no frontend e `.\mvnw clean verify` na raiz do repositório.
 3. Confirme a próxima etapa antes de alterar código.
 4. Trabalhe uma etapa por vez, com aprovação antes de cada uma, e atualize este documento ao concluir.
