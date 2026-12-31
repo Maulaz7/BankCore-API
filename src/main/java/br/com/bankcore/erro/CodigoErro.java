@@ -19,6 +19,11 @@ public enum CodigoErro {
     MESMA_CONTA(HttpStatus.UNPROCESSABLE_CONTENT, "Não é possível transferir para a mesma conta."),
     SALDO_INSUFICIENTE(HttpStatus.UNPROCESSABLE_CONTENT, "Saldo insuficiente."),
     CHAVE_REUTILIZADA(HttpStatus.UNPROCESSABLE_CONTENT, "Esta operação já foi enviada com outros dados."),
+    CARTAO_NAO_ENCONTRADO(HttpStatus.NOT_FOUND, "Você ainda não tem um cartão."),
+    CARTAO_BLOQUEADO(HttpStatus.UNPROCESSABLE_CONTENT, "O cartão está bloqueado. Desbloqueie para comprar."),
+    LIMITE_INSUFICIENTE(HttpStatus.UNPROCESSABLE_CONTENT, "Limite insuficiente."),
+    PAGAMENTO_ACIMA_DA_FATURA(HttpStatus.UNPROCESSABLE_CONTENT, "O valor é maior que o da fatura."),
+    ESTABELECIMENTO_INVALIDO(HttpStatus.BAD_REQUEST, "Informe o estabelecimento, com até 60 caracteres."),
     MUITAS_TENTATIVAS(HttpStatus.TOO_MANY_REQUESTS, "Muitas tentativas. Aguarde alguns minutos e tente novamente."),
     ERRO_INTERNO(HttpStatus.INTERNAL_SERVER_ERROR, "Ocorreu um erro inesperado.");
 

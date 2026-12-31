@@ -1,4 +1,5 @@
 import type { Account, AccountHolder } from '@/features/accounts/types'
+import type { CardEntry, CreditCard } from '@/features/cards/types'
 import type { AccountSummary } from '@/features/dashboard/types'
 import { isCredit } from '@/features/transactions/isCredit'
 import type { Transaction, TransactionType } from '@/features/transactions/types'
@@ -22,13 +23,27 @@ type StoredAccount = {
   cents: number
   /** Newest first. */
   history: Transaction[]
+  card?: StoredCard
 }
+
+type StoredCard = {
+  number: string
+  expiry: string
+  billCents: number
+  blocked: boolean
+  /** Newest first. */
+  entries: CardEntry[]
+}
+
+/** CartaoService.LIMITE_INICIAL */
+const CARD_LIMIT = 300_000
 
 const descriptions: Record<TransactionType, string> = {
   DEPOSITO: 'Depósito',
   SAQUE: 'Saque',
   TRANSFERENCIA_ENVIADA: 'Transferência enviada',
   TRANSFERENCIA_RECEBIDA: 'Transferência recebida',
+  PAGAMENTO_FATURA: 'Pagamento da fatura',
 }
 
 /** Days ago, deposit and withdrawals, which add up to the deposit. */
@@ -78,6 +93,11 @@ export class MockBank {
     this.withdraw(1001, '150.00', daysAgo(5))
     this.transfer(1002, 1001, '250.00', hoursAgo(6))
     this.withdraw(1001, '150.00', hoursAgo(2))
+
+    this.requestCard(1001)
+    this.purchase(1001, 'Mercado Bom Preço', '284.90', daysAgo(9))
+    this.purchase(1001, 'Farmácia Central', '67.35', daysAgo(4))
+    this.purchase(1001, 'Livraria do Porto', '119.80', hoursAgo(20))
   }
 
   has(numero: number): boolean {
@@ -164,6 +184,93 @@ export class MockBank {
     return this.record(source, 'TRANSFERENCIA_ENVIADA', cents, date)
   }
 
+  hasCard(numero: number): boolean {
+    return this.find(numero).card !== undefined
+  }
+
+  card(numero: number): CreditCard {
+    const { number, expiry, billCents, blocked } = this.findCard(numero)
+    return {
+      ultimosDigitos: number.slice(-4),
+      validade: expiry,
+      limite: centsToDecimal(CARD_LIMIT),
+      fatura: centsToDecimal(billCents),
+      disponivel: centsToDecimal(CARD_LIMIT - billCents),
+      bloqueado: blocked,
+    }
+  }
+
+  requestCard(numero: number): CreditCard {
+    const [year, month] = monthOf(new Date()).split('-')
+    this.find(numero).card ??= {
+      number: `9000${String(Math.floor(Math.random() * 1e12)).padStart(12, '0')}`,
+      expiry: `${month}/${String(Number(year) + 5).slice(-2)}`,
+      billCents: 0,
+      blocked: false,
+      entries: [],
+    }
+    return this.card(numero)
+  }
+
+  cardNumber(numero: number): string {
+    return this.findCard(numero).number
+  }
+
+  cardEntries(numero: number): CardEntry[] {
+    return this.find(numero).card?.entries ?? []
+  }
+
+  setCardBlocked(numero: number, blocked: boolean): CreditCard {
+    this.findCard(numero).blocked = blocked
+    return this.card(numero)
+  }
+
+  purchase(numero: number, store: unknown, valor: unknown, date?: Date): CardEntry {
+    const card = this.findCard(numero)
+    const name = String(store ?? '').trim().replace(/ +/g, ' ')
+    if (name.length > 60 || !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,'’&/*+-]+$/u.test(name)) {
+      throw new MockApiError(
+        400,
+        'ESTABELECIMENTO_INVALIDO',
+        'Informe o estabelecimento, com até 60 caracteres.',
+      )
+    }
+    const cents = parseAmount(valor)
+    if (card.blocked) {
+      throw new MockApiError(
+        422,
+        'CARTAO_BLOQUEADO',
+        'O cartão está bloqueado. Desbloqueie para comprar.',
+      )
+    }
+    if (cents > CARD_LIMIT - card.billCents) {
+      throw new MockApiError(422, 'LIMITE_INSUFICIENTE', 'Limite insuficiente.')
+    }
+    card.billCents += cents
+    return recordCardEntry(card, 'COMPRA', name, cents, date)
+  }
+
+  payBill(numero: number, valor: unknown): Transaction {
+    const account = this.find(numero)
+    const card = this.findCard(numero)
+    const cents = parseAmount(valor)
+    if (cents > card.billCents) {
+      throw new MockApiError(422, 'PAGAMENTO_ACIMA_DA_FATURA', 'O valor é maior que o da fatura.')
+    }
+    assertFunds(account, cents)
+    card.billCents -= cents
+    recordCardEntry(card, 'PAGAMENTO', descriptions.PAGAMENTO_FATURA, cents)
+    return this.record(account, 'PAGAMENTO_FATURA', cents)
+  }
+
+  private findCard(numero: number): StoredCard {
+    const { card } = this.find(numero)
+    if (!card) {
+      throw new MockApiError(404, 'CARTAO_NAO_ENCONTRADO', 'Você ainda não tem um cartão.')
+    }
+    return card
+  }
+
   private open(numero: number, titular: string, password = DEFAULT_PASSWORD) {
     this.accounts.set(numero, { numero, titular, password, cents: 0, history: [] })
   }
@@ -192,6 +299,24 @@ export class MockBank {
     account.history.unshift(transaction)
     return transaction
   }
+}
+
+function recordCardEntry(
+  card: StoredCard,
+  tipo: CardEntry['tipo'],
+  descricao: string,
+  cents: number,
+  date = new Date(),
+): CardEntry {
+  const entry: CardEntry = {
+    id: crypto.randomUUID(),
+    tipo,
+    descricao,
+    valor: centsToDecimal(cents),
+    data: date.toISOString(),
+  }
+  card.entries.unshift(entry)
+  return entry
 }
 
 function assertFunds(account: StoredAccount, cents: number) {

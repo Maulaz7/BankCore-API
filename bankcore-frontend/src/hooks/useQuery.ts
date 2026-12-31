@@ -9,6 +9,12 @@ type QueryState<T> =
   | { status: 'success'; data: T }
   | { status: 'error'; error: ApiError }
 
+/** Keeps the last loaded data on screen while a reload is running. */
+export function latestData<T>(state: QueryState<T>): T | undefined {
+  if (state.status === 'success') return state.data
+  return state.status === 'loading' ? state.previous : undefined
+}
+
 type Settled<T> = {
   query: Query<T>
   attempt: number

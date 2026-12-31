@@ -2,7 +2,7 @@
 
 Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
 
-**Situação:** etapas 0 a 13 concluídas; faltam o cartão de crédito (14), a bolsa de valores (15) e conferir com um leitor de tela real. O código está na branch `master` de [Maulaz7/BankCore-API](https://github.com/Maulaz7/BankCore-API), repositório público, e a demonstração em https://maulaz7.github.io/BankCore-API/.
+**Situação:** etapas 0 a 14 concluídas; faltam a bolsa de valores (15) e conferir com um leitor de tela real. O código está na branch `master` de [Maulaz7/BankCore-API](https://github.com/Maulaz7/BankCore-API), repositório público, e a demonstração em https://maulaz7.github.io/BankCore-API/.
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -13,7 +13,7 @@ Construir uma aplicação bancária profissional, com código limpo, organizado,
 - **Backend** (raiz do repositório): API REST em Java.
 - **Frontend** (`bankcore-frontend/`): aplicação React separada, que consome a API.
 
-O que o usuário já consegue fazer: abrir uma conta, entrar com número da conta e senha, ver o saldo e o resumo de 12 meses, depositar, sacar, transferir, consultar o extrato, trocar a senha e sair.
+O que o usuário já consegue fazer: abrir uma conta, entrar com número da conta e senha, ver o saldo e o resumo de 12 meses, depositar, sacar, transferir, consultar o extrato, pedir e usar um cartão de crédito simulado, trocar a senha e sair.
 
 ### Como rodar
 
@@ -72,6 +72,7 @@ bankcore-frontend/
     ├── features/
     │   ├── auth/         # login, abertura de conta, senha, sessão, proteção de rotas
     │   ├── accounts/     # conta e saldo
+    │   ├── cards/        # cartão, fatura, compra simulada e pagamento
     │   ├── dashboard/    # página inicial, totais do mês e gráfico
     │   ├── transactions/ # extrato, depósito e saque
     │   └── transfers/    # transferência com confirmação
@@ -83,7 +84,7 @@ bankcore-frontend/
     └── test/             # setup e renderPage
 ```
 
-Rotas: `/entrar`, `/abrir-conta`, `/` (dashboard), `/transferencias`, `/extrato`, `/alterar-senha`.
+Rotas: `/entrar`, `/abrir-conta`, `/` (dashboard), `/transferencias`, `/cartao`, `/extrato`, `/alterar-senha`.
 
 ### Backend (raiz do repositório)
 
@@ -91,6 +92,7 @@ Rotas: `/entrar`, `/abrir-conta`, `/` (dashboard), `/transferencias`, `/extrato`
 src/main/java/br/com/bankcore/
 ├── Main.java    # inicia o Spring Boot
 ├── conta/       # entidades, repositórios, serviço, controllers, regras de nome e senha
+├── cartao/      # cartão, fatura e lançamentos
 ├── sessao/      # entrar, consultar, trocar a senha e sair
 ├── limite/      # limite de tentativas
 ├── erro/        # códigos e tratamento de erros
@@ -115,8 +117,14 @@ src/main/resources/
 | `POST /api/contas/{numero}/depositos` | `{valor}` |
 | `POST /api/contas/{numero}/saques` | `{valor}` |
 | `POST /api/transferencias` | `{contaOrigem, contaDestino, valor}` |
+| `GET`, `POST /api/contas/{numero}/cartao` | consultar (204 se não houver) e pedir; pedir de novo devolve o mesmo |
+| `GET /api/contas/{numero}/cartao/numero` | número completo |
+| `PUT /api/contas/{numero}/cartao/bloqueio` | `{bloqueado}` |
+| `GET /api/contas/{numero}/cartao/lancamentos?pagina&tamanho` | compras e pagamentos |
+| `POST /api/contas/{numero}/cartao/compras` | `{estabelecimento, valor}` |
+| `POST /api/contas/{numero}/cartao/pagamentos` | `{valor}`; sai do saldo e aparece no extrato |
 
-Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros seguem `{codigo, mensagem}`; os códigos estão em `erro/CodigoErro.java`.
+Depósito, saque, transferência, compra e pagamento levam o cabeçalho `Idempotency-Key`. Erros seguem `{codigo, mensagem}`; os códigos estão em `erro/CodigoErro.java`.
 
 **Ao mudar o contrato, atualize a API, os services e tipos do frontend e os mocks em `src/services/mock/`.**
 
@@ -142,12 +150,13 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 | 11. Apresentação | `README.md` na raiz, com capturas em `docs/imagens/`; refaça-as se o visual mudar |
 | 12. Demonstração | interface com dados simulados no GitHub Pages, publicada a cada envio para `master` depois que os testes passam |
 | 13. Novo layout | sidebar solta, titular no topo, totais do mês com variação, gráfico de 12 meses e consulta `resumo` na API |
+| 14. Cartão de crédito | cartão, limite, fatura, bloqueio, compra simulada e pagamento com o saldo, na API e nas telas |
 
 **Última verificação (31/12/2026):**
 
-- Frontend: 88 de 88 testes, lint e checagem de tipos sem erros.
-- Backend: 64 de 64 testes no Java 21: 46 no PostgreSQL 18.7, incluindo operações simultâneas, 2 no H2 e 16 sem banco.
-- Etapa 13: Edge, Firefox e WebKit, de 320 a 1600 px com os mocks (nenhuma violação no axe-core) e em 1366 px com a API real no H2.
+- Frontend: 95 de 95 testes, lint e checagem de tipos sem erros.
+- Backend: 76 de 76 testes no Java 21: 58 no PostgreSQL 18.7, incluindo operações simultâneas, 2 no H2 e 16 sem banco.
+- Etapas 13 e 14: Edge, Firefox e WebKit, de 320 a 1600 px com os mocks (nenhuma violação no axe-core) e em 1366 px com a API real no H2.
 - Modo de produção com PostgreSQL local e usuário sem privilégios: migração, operações, reinício após encerramento forçado e recuperação depois de queda do banco.
 - `npm audit`: nenhuma vulnerabilidade conhecida.
 - GitHub Actions (Linux): testes do backend e do frontend, lint e build passaram. Rodam a cada envio para `master` e em pull requests (`.github/workflows/testes.yml`).
@@ -161,20 +170,15 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 
 ## 6. Etapa atual
 
-A etapa 13, Novo layout, está concluída. A próxima é a 14.
+A etapa 14, Cartão de crédito, está concluída. A próxima é a 15.
 
 ## 7. Próximas tarefas
-
-**Etapa 14, Cartão de crédito** (API, banco, testes e mocks)
-
-- [ ] Pedir o cartão, ver limite e fatura, mostrar ou ocultar os dados, bloquear e desbloquear.
-- [ ] Compra simulada e pagamento da fatura com o saldo. O cartão fica na coluna direita do dashboard, acima das movimentações.
 
 **Etapa 15, Bolsa de valores**
 
 - [ ] Página com lista de ações, variação do dia, gráfico e favoritas; resumo no dashboard. Só acompanhamento, sem compra e venda.
 - [ ] Cotações simuladas, de empresas fictícias, com aviso na tela: um serviço real exigiria uma chave, exposta na demonstração.
-- [ ] Refazer as capturas de `docs/imagens/`, que ainda mostram o layout anterior.
+- [ ] Refazer as capturas de `docs/imagens/`, que ainda mostram o layout anterior, e incluir o cartão e a bolsa no `README.md` da raiz.
 
 **Etapa 8, Qualidade**
 
@@ -219,6 +223,15 @@ A etapa 13, Novo layout, está concluída. A próxima é a 14.
 - Os testes de integração usam o mesmo banco da produção. O `embedded-postgres` baixa o PostgreSQL pelo Maven na primeira execução e o encerra no fim; nada é instalado. A versão fica em `postgres-de-teste.version`, no `pom.xml`: mantenha igual à de produção.
 - O desenvolvimento continua no H2, que não exige instalação. Por isso, cada migração precisa funcionar nos dois bancos; `PerfilDeDesenvolvimentoTest` confere o H2.
 - Exemplo de `BANKCORE_DB_URL`: `jdbc:postgresql://servidor:5432/bankcore`. O usuário só precisa ser dono do banco.
+
+**Cartão de crédito**
+
+- Um cartão por conta, com limite de R$ 3.000,00 (`CartaoService.LIMITE_INICIAL`) e uma única fatura aberta, sem fechamento, vencimento nem juros.
+- O número é fictício, começa com 9000 e só sai da API por uma rota própria. Não há código de segurança: nem um cartão real pode guardá-lo.
+- Toda operação do cartão bloqueia a linha da conta (`ContaService.bloquear`), então compras simultâneas não passam do limite.
+- O pagamento debita a conta e abate a fatura na mesma transação. Compras não aparecem no extrato, só o pagamento.
+- Depois de uma operação, os botões de pagar e bloquear esperam os dados novos: antes, a fatura podia abrir com o valor antigo.
+- `EntryList` desenha as listas do extrato e da fatura.
 
 **Resumo mensal**
 

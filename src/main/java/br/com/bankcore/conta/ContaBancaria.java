@@ -85,6 +85,12 @@ public class ContaBancaria {
         return debitar(TipoMovimentacao.SAQUE, valor);
     }
 
+    public Movimentacao pagarFatura(BigDecimal valor) {
+        validarValor(valor);
+        validarSaldo(valor);
+        return debitar(TipoMovimentacao.PAGAMENTO_FATURA, valor);
+    }
+
     public Transferencia transferir(ContaBancaria destino, BigDecimal valor) {
         if (destino == null) {
             throw new ErroDeNegocio(CodigoErro.CONTA_NAO_ENCONTRADA);

@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, type LucideIcon } from 'lucide-react'
 import { Card } from '@/components/ui/Card/Card'
 import { Skeleton } from '@/components/ui/Skeleton/Skeleton'
+import { latestData } from '@/hooks/useQuery'
 import { cx } from '@/utils/cx'
 import { formatMonth } from '@/utils/date'
 import { decimalToCents, formatCurrency } from '@/utils/money'
@@ -17,8 +18,7 @@ type MonthTotalCardProps = {
 
 /** Total of the current month, compared with the previous one. */
 export function MonthTotalCard({ title, icon, summary, field }: MonthTotalCardProps) {
-  const data = summary.status === 'loading' ? summary.previous : undefined
-  const meses = summary.status === 'success' ? summary.data.meses : data?.meses
+  const meses = latestData(summary)?.meses
   const [previous, current] = meses?.slice(-2) ?? []
 
   return (

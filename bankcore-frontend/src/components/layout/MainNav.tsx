@@ -1,4 +1,4 @@
-import { ArrowLeftRight, LayoutDashboard, ReceiptText } from 'lucide-react'
+import { ArrowLeftRight, CreditCard, LayoutDashboard, ReceiptText } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { paths } from '@/config/paths'
 import { cx } from '@/utils/cx'
@@ -7,6 +7,7 @@ import styles from './MainNav.module.css'
 const items = [
   { to: paths.dashboard, label: 'Dashboard', icon: LayoutDashboard },
   { to: paths.transfers, label: 'Transferências', icon: ArrowLeftRight },
+  { to: paths.card, label: 'Cartão', icon: CreditCard },
   { to: paths.statement, label: 'Extrato', icon: ReceiptText },
 ]
 

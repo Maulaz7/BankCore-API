@@ -110,14 +110,18 @@ function handle(bank: MockBank, session: MockSession, config: InternalAxiosReque
 
     match = /^GET \/contas\/(\d+)\/movimentacoes$/.exec(route)
     if (match) {
-      const { pagina = 0, tamanho = 20, tipo } = config.params ?? {}
-      const all = bank.history(own(Number(match[1])), tipo)
-      const itens = all.slice(pagina * tamanho, (pagina + 1) * tamanho)
-      return { status: 200, body: { itens, pagina, tamanho, total: all.length } }
+      const all = bank.history(own(Number(match[1])), config.params?.tipo)
+      return { status: 200, body: paginate(all, config) }
     }
 
     match = /^GET \/contas\/(\d+)\/resumo$/.exec(route)
     if (match) return { status: 200, body: bank.summary(own(Number(match[1]))) }
+
+    match = /^(GET|POST|PUT) \/contas\/(\d+)\/cartao(\/\w+)?$/.exec(route)
+    if (match) {
+      const result = handleCard(bank, own(Number(match[2])), match[1] + (match[3] ?? ''), config, body)
+      if (result) return result
+    }
 
     match = /^POST \/contas\/(\d+)\/depositos$/.exec(route)
     if (match) return { status: 201, body: bank.deposit(own(Number(match[1])), body.valor) }
@@ -135,6 +139,37 @@ function handle(bank: MockBank, session: MockSession, config: InternalAxiosReque
     if (!(error instanceof MockApiError)) throw error
     return { status: error.status, body: { codigo: error.codigo, mensagem: error.message } }
   }
+}
+
+function handleCard(
+  bank: MockBank,
+  numero: number,
+  action: string,
+  config: InternalAxiosRequestConfig,
+  body: Record<string, unknown>,
+): Result | undefined {
+  switch (action) {
+    case 'GET':
+      return bank.hasCard(numero) ? { status: 200, body: bank.card(numero) } : { status: 204 }
+    case 'POST':
+      return { status: 201, body: bank.requestCard(numero) }
+    case 'GET/numero':
+      return { status: 200, body: { numero: bank.cardNumber(numero) } }
+    case 'GET/lancamentos':
+      return { status: 200, body: paginate(bank.cardEntries(numero), config) }
+    case 'PUT/bloqueio':
+      return { status: 200, body: bank.setCardBlocked(numero, body.bloqueado === true) }
+    case 'POST/compras':
+      return { status: 201, body: bank.purchase(numero, body.estabelecimento, body.valor) }
+    case 'POST/pagamentos':
+      return { status: 201, body: bank.payBill(numero, body.valor) }
+  }
+}
+
+function paginate(all: unknown[], { params }: InternalAxiosRequestConfig) {
+  const { pagina = 0, tamanho = 20 } = params ?? {}
+  const itens = all.slice(pagina * tamanho, (pagina + 1) * tamanho)
+  return { itens, pagina, tamanho, total: all.length }
 }
 
 function respond(config: InternalAxiosRequestConfig, { status, body }: Result): AxiosResponse {

@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/Card/Card'
 import { EmptyState } from '@/components/ui/EmptyState/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState/ErrorState'
 import { Skeleton } from '@/components/ui/Skeleton/Skeleton'
+import { latestData } from '@/hooks/useQuery'
 import { cx } from '@/utils/cx'
 import { formatMonth } from '@/utils/date'
 import { decimalToCents, formatCurrency } from '@/utils/money'
@@ -19,8 +20,7 @@ type MonthlyChartProps = {
 
 export function MonthlyChart({ summary, className }: MonthlyChartProps) {
   // After an operation, the previous chart stays until the new data arrives
-  const data = summary.status === 'loading' ? summary.previous : undefined
-  const meses = summary.status === 'success' ? summary.data.meses : data?.meses
+  const meses = latestData(summary)?.meses
 
   return (
     <Card title="Entradas e saídas em 12 meses" className={className}>

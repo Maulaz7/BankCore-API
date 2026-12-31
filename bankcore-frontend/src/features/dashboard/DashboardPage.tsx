@@ -8,6 +8,7 @@ import { paths } from '@/config/paths'
 import { BalanceCard } from '@/features/accounts/BalanceCard'
 import { useAccount } from '@/features/accounts/useAccount'
 import { useCurrentAccountNumber } from '@/features/auth/useCurrentAccountNumber'
+import { CardSummary } from '@/features/cards/CardSummary'
 import { OperationDialog, type OperationKind } from '@/features/transactions/OperationDialog'
 import { TransactionList } from '@/features/transactions/TransactionList'
 import { useTransactions } from '@/features/transactions/useTransactions'
@@ -16,7 +17,7 @@ import { MonthlyChart } from './MonthlyChart'
 import { MonthTotalCard } from './MonthTotalCard'
 import { useSummary } from './useSummary'
 
-const RECENT_COUNT = 7
+const RECENT_COUNT = 5
 
 export function DashboardPage() {
   const accountNumber = useCurrentAccountNumber()
@@ -65,17 +66,19 @@ export function DashboardPage() {
             </Button>
           </div>
           <MonthlyChart summary={summary} className={styles.chart} />
-          <Card
-            title="Últimas movimentações"
-            className={styles.recent}
-            action={
-              <ButtonLink to={paths.statement} variant="ghost" size="sm">
-                Ver extrato
-              </ButtonLink>
-            }
-          >
-            <TransactionList transactions={recent} skeletonRows={RECENT_COUNT} />
-          </Card>
+          <div className={styles.side}>
+            <CardSummary />
+            <Card
+              title="Últimas movimentações"
+              action={
+                <ButtonLink to={paths.statement} variant="ghost" size="sm">
+                  Ver extrato
+                </ButtonLink>
+              }
+            >
+              <TransactionList transactions={recent} skeletonRows={RECENT_COUNT} />
+            </Card>
+          </div>
         </div>
       </div>
 

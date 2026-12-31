@@ -3,14 +3,16 @@
 }
 
 .grid,
-.totals {
+.totals,
+.side {
   display: grid;
   gap: var(--space-5);
 }
 
 /* Without this, the chart would stretch the column instead of scrolling */
 .grid > *,
-.totals > * {
+.totals > *,
+.side > * {
   min-width: 0;
 }
 
@@ -46,13 +48,13 @@
   }
 }
 
-/* The latest transactions move beside the chart... */
+/* The card and the latest transactions move beside the chart... */
 @container dashboard (min-width: 58rem) {
   .grid {
     grid-template:
       'totals totals' auto
       'actions actions' auto
-      'chart recent' auto / 1fr 23rem;
+      'chart side' auto / 1fr 23rem;
     align-items: start;
   }
 
@@ -68,8 +70,8 @@
     grid-area: chart;
   }
 
-  .recent {
-    grid-area: recent;
+  .side {
+    grid-area: side;
   }
 }
 
@@ -77,8 +79,8 @@
 @container dashboard (min-width: 77rem) {
   .grid {
     grid-template:
-      'totals recent' auto
-      'actions recent' auto
-      'chart recent' 1fr / 1fr 23rem;
+      'totals side' auto
+      'actions side' auto
+      'chart side' 1fr / 1fr 23rem;
   }
 }

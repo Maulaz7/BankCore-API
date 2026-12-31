@@ -15,7 +15,7 @@ beforeEach(() => {
   api.defaults.adapter = createMockAdapter({ latency: 0, signedInAs: 1001 })
 })
 
-it('shows the balance and the seven latest transactions', async () => {
+it('shows the balance and the five latest transactions', async () => {
   renderPage(<DashboardPage />)
   expect(screen.getByText('Carregando saldo')).toBeInTheDocument()
 
@@ -23,7 +23,7 @@ it('shows the balance and the seven latest transactions', async () => {
 
   const list = within(await screen.findByRole('region', { name: 'Últimas movimentações' }))
   const items = await list.findAllByRole('listitem')
-  expect(items).toHaveLength(7)
+  expect(items).toHaveLength(5)
   expect(items[0]).toHaveTextContent(/Saque.*-R\$\s150,00/)
   expect(items[1]).toHaveTextContent(/Transferência recebida.*\+R\$\s250,00/)
 })

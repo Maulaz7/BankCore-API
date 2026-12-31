@@ -4,7 +4,8 @@ public enum TipoMovimentacao {
     DEPOSITO("Depósito", true),
     SAQUE("Saque", false),
     TRANSFERENCIA_ENVIADA("Transferência enviada", false),
-    TRANSFERENCIA_RECEBIDA("Transferência recebida", true);
+    TRANSFERENCIA_RECEBIDA("Transferência recebida", true),
+    PAGAMENTO_FATURA("Pagamento da fatura", false);
 
     private final String descricao;
     private final boolean entrada;

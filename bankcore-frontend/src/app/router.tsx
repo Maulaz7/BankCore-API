@@ -7,6 +7,7 @@ import { ChangePasswordPage } from '@/features/auth/ChangePasswordPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { OpenAccountPage } from '@/features/auth/OpenAccountPage'
 import { RequireSession } from '@/features/auth/RequireSession'
+import { CardPage } from '@/features/cards/CardPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { StatementPage } from '@/features/transactions/StatementPage'
 import { TransfersPage } from '@/features/transfers/TransfersPage'
@@ -30,6 +31,7 @@ export const router = createBrowserRouter(
                   children: [
                     { path: paths.dashboard, element: <DashboardPage /> },
                     { path: paths.transfers, element: <TransfersPage /> },
+                    { path: paths.card, element: <CardPage /> },
                     { path: paths.statement, element: <StatementPage /> },
                     { path: paths.changePassword, element: <ChangePasswordPage /> },
                     { path: '*', element: <NotFoundPage /> },

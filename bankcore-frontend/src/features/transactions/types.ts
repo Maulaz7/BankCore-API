@@ -3,6 +3,7 @@ export type TransactionType =
   | 'SAQUE'
   | 'TRANSFERENCIA_ENVIADA'
   | 'TRANSFERENCIA_RECEBIDA'
+  | 'PAGAMENTO_FATURA'
 
 /** Field names follow the Java domain (Movimentacao). */
 export type Transaction = {

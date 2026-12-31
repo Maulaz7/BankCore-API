@@ -23,11 +23,14 @@ export function Button({
   fullWidth = false,
   type = 'button',
   disabled,
+  'aria-disabled': ariaDisabled,
   className,
   onClick,
   children,
   ...props
 }: ButtonProps) {
+  // Blocks clicks but, unlike `disabled`, keeps the focus
+  const isInactive = loading || ariaDisabled === true || ariaDisabled === 'true'
   const Icon = loading ? LoaderCircle : icon
 
   return (
@@ -35,11 +38,11 @@ export function Button({
       {...props}
       type={type}
       disabled={disabled}
-      aria-disabled={loading || undefined}
+      aria-disabled={isInactive || undefined}
       aria-busy={loading || undefined}
       onClick={(event) => {
         // Also stops the form submission, including the one started by Enter
-        if (loading) event.preventDefault()
+        if (isInactive) event.preventDefault()
         else onClick?.(event)
       }}
       className={cx(

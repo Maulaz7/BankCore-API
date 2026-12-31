@@ -16,6 +16,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -26,7 +27,7 @@ public class ContaService {
     private static final int LIMITE_DO_NUMERO = 100_000_000;
 
     /** Define quando um mês começa, onde quer que o servidor esteja. */
-    static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
+    public static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
     private static final int MESES_DO_RESUMO = 12;
 
     private final SecureRandom sorteio = new SecureRandom();
@@ -134,6 +135,16 @@ public class ContaService {
         return executarUmaVez(numero, chave, "SAQUE " + valor, () -> conta.sacar(valor));
     }
 
+    /** Se a chave for nova, `quitar` abate o valor da fatura na mesma transação. */
+    @Transactional
+    public Movimentacao pagarFatura(int numero, BigDecimal valor, String chave, Runnable quitar) {
+        ContaBancaria conta = bloquear(numero);
+        return executarUmaVez(numero, chave, "PAGAMENTO_FATURA " + valor, () -> {
+            quitar.run();
+            return conta.pagarFatura(valor);
+        });
+    }
+
     /** Devolve a movimentação da conta de origem. */
     @Transactional
     public Movimentacao transferir(int origem, int destino, BigDecimal valor, String chave) {
@@ -175,7 +186,9 @@ public class ContaService {
         return movimentacao;
     }
 
-    private ContaBancaria bloquear(int numero) {
+    /** Outras operações da mesma conta esperam até o fim da transação, que já precisa estar aberta. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public ContaBancaria bloquear(int numero) {
         return contas.buscarParaAtualizar(numero).orElseThrow(ContaService::contaNaoEncontrada);
     }
 

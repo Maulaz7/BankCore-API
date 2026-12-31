@@ -17,6 +17,7 @@ const typeLabels: Record<TransactionType, string> = {
   SAQUE: 'Saques',
   TRANSFERENCIA_ENVIADA: 'Transferências enviadas',
   TRANSFERENCIA_RECEBIDA: 'Transferências recebidas',
+  PAGAMENTO_FATURA: 'Pagamentos de fatura',
 }
 
 /** The filter and page live in the URL, so reload, back and shared links keep them. */

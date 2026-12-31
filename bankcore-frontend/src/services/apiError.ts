@@ -30,7 +30,7 @@ export class ApiError extends Error {
 }
 
 const UNCONFIRMED =
-  'Não foi possível confirmar a operação. Confira o extrato antes de tentar novamente.'
+  'Não foi possível confirmar a operação. Confira o extrato ou a fatura antes de tentar novamente.'
 
 const messagesByStatus: Record<number, string> = {
   401: 'Sua sessão expirou. Entre novamente.',

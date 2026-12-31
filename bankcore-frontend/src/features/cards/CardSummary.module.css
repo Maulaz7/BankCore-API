@@ -1,0 +1,14 @@
+.summary {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.bill {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}

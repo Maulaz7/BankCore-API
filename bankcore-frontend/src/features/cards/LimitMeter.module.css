@@ -1,0 +1,28 @@
+.meter {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.track {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-accent) 25%, var(--color-surface));
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transition: width 200ms ease-out;
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+
+  strong {
+    color: var(--color-text);
+    font-weight: var(--weight-semibold);
+  }
+}
