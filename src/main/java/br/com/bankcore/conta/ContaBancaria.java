@@ -22,6 +22,10 @@ public class ContaBancaria {
     @Column(name = "senha_hash")
     private String senhaHash;
 
+    /** Aumenta a cada troca de senha e invalida as sessões abertas com a anterior. */
+    @Column(name = "versao_da_senha")
+    private int versaoDaSenha;
+
     protected ContaBancaria() {
         // Exigido pelo JPA
     }
@@ -59,6 +63,15 @@ public class ContaBancaria {
 
     public String getSenhaHash() {
         return senhaHash;
+    }
+
+    public int getVersaoDaSenha() {
+        return versaoDaSenha;
+    }
+
+    void trocarSenha(String novoHash) {
+        senhaHash = novoHash;
+        versaoDaSenha++;
     }
 
     public Movimentacao depositar(BigDecimal valor) {

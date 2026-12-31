@@ -3,7 +3,9 @@ import { ErrorPage } from '@/app/ErrorPage'
 import { NotFoundPage } from '@/app/NotFoundPage'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { paths } from '@/config/paths'
+import { ChangePasswordPage } from '@/features/auth/ChangePasswordPage'
 import { LoginPage } from '@/features/auth/LoginPage'
+import { OpenAccountPage } from '@/features/auth/OpenAccountPage'
 import { RequireSession } from '@/features/auth/RequireSession'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { StatementPage } from '@/features/transactions/StatementPage'
@@ -14,6 +16,7 @@ export const router = createBrowserRouter([
     errorElement: <ErrorPage />,
     children: [
       { path: paths.login, element: <LoginPage /> },
+      { path: paths.openAccount, element: <OpenAccountPage /> },
       {
         element: <RequireSession />,
         children: [
@@ -27,6 +30,7 @@ export const router = createBrowserRouter([
                   { path: paths.dashboard, element: <DashboardPage /> },
                   { path: paths.transfers, element: <TransfersPage /> },
                   { path: paths.statement, element: <StatementPage /> },
+                  { path: paths.changePassword, element: <ChangePasswordPage /> },
                   { path: '*', element: <NotFoundPage /> },
                 ],
               },

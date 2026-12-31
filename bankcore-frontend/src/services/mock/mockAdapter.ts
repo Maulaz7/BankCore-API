@@ -18,9 +18,6 @@ type MockOptions = {
 
 const SESSION_KEY = 'bankcore:mock-session'
 
-/** Accepted for every mock account. */
-const MOCK_PASSWORD = '123456'
-
 /**
  * Stands in for the network at the Axios level, so services, headers and error
  * handling run exactly as they do against the real API.
@@ -74,15 +71,20 @@ function handle(bank: MockBank, session: MockSession, config: InternalAxiosReque
 
   try {
     if (route === 'POST /sessao') {
-      if (!bank.has(body.numero) || body.senha !== MOCK_PASSWORD) {
+      if (!bank.hasPassword(body.numero, body.senha)) {
         throw new MockApiError(401, 'CREDENCIAIS_INVALIDAS', 'Conta ou senha incorreta.')
       }
       session.account = body.numero
       return { status: 200, body: bank.holder(body.numero) }
     }
 
+    if (route === 'POST /contas') {
+      return { status: 201, body: bank.register(body.titular, body.senha) }
+    }
+
     const { account } = session
-    if (account === undefined) {
+    // Accounts opened here disappear on reload, but the stored session does not
+    if (account === undefined || !bank.has(account)) {
       throw new MockApiError(401, 'SESSAO_EXPIRADA', 'Sua sessão expirou. Entre novamente.')
     }
     const own = (numero: number) => {
@@ -91,6 +93,10 @@ function handle(bank: MockBank, session: MockSession, config: InternalAxiosReque
     }
 
     if (route === 'GET /sessao') return { status: 200, body: bank.holder(account) }
+    if (route === 'PUT /sessao/senha') {
+      bank.changePassword(account, body.senhaAtual, body.novaSenha)
+      return { status: 204 }
+    }
     if (route === 'DELETE /sessao') {
       session.account = undefined
       return { status: 204 }

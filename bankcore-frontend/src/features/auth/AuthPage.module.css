@@ -26,3 +26,30 @@
   display: grid;
   gap: var(--space-5);
 }
+
+.alternative {
+  margin-top: var(--space-5);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  text-align: center;
+
+  a {
+    color: var(--color-accent-text);
+  }
+}
+
+.opened {
+  display: grid;
+  gap: var(--space-5);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.number {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}

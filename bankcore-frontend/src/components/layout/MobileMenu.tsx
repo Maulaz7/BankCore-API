@@ -32,7 +32,7 @@ export function MobileMenu({ ref }: MobileMenuProps) {
         <div className={styles.nav}>
           <MainNav onNavigate={close} />
         </div>
-        <UserPanel onSignOut={close} />
+        <UserPanel onSelect={close} />
       </div>
     </dialog>
   )

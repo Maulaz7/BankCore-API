@@ -19,12 +19,20 @@
   font-size: var(--text-sm);
 }
 
-/* Looks and collapses like a navigation link */
-.signOut {
+/* Look and collapse like the navigation links */
+.option {
   composes: link from '../../components/layout/MainNav.module.css';
+}
+
+.active {
+  composes: active from '../../components/layout/MainNav.module.css';
+}
+
+.signOut {
   width: 100%;
   border: 0;
   background-color: transparent;
+  text-align: left;
   cursor: pointer;
 }
 

@@ -2,7 +2,7 @@
 
 Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
 
-**Situação:** etapas 0 a 9 concluídas; falta conferir com um leitor de tela real. O código está na branch `master`, sem repositório remoto.
+**Situação:** etapas 0 a 10 concluídas; falta conferir com um leitor de tela real. O código está na branch `master`, sem repositório remoto.
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -13,7 +13,7 @@ Construir uma aplicação bancária profissional, com código limpo, organizado,
 - **Backend** (raiz do repositório): API REST em Java.
 - **Frontend** (`bankcore-frontend/`): aplicação React separada, que consome a API.
 
-O que o usuário já consegue fazer: entrar com número da conta e senha, ver o saldo, depositar, sacar, transferir, consultar o extrato e sair.
+O que o usuário já consegue fazer: abrir uma conta, entrar com número da conta e senha, ver o saldo, depositar, sacar, transferir, consultar o extrato, trocar a senha e sair.
 
 ### Como rodar
 
@@ -68,7 +68,7 @@ bankcore-frontend/
     │   ├── ui/           # Button, Card, Input, Modal, Toast, Pagination...
     │   └── layout/       # AppLayout, Sidebar, Header, MobileMenu, PageHeader...
     ├── features/
-    │   ├── auth/         # login, sessão, proteção de rotas
+    │   ├── auth/         # login, abertura de conta, senha, sessão, proteção de rotas
     │   ├── accounts/     # conta e saldo
     │   ├── dashboard/    # página inicial
     │   ├── transactions/ # extrato, depósito e saque
@@ -81,15 +81,15 @@ bankcore-frontend/
     └── test/             # setup e renderPage
 ```
 
-Rotas: `/entrar`, `/` (dashboard), `/transferencias`, `/extrato`.
+Rotas: `/entrar`, `/abrir-conta`, `/` (dashboard), `/transferencias`, `/extrato`, `/alterar-senha`.
 
 ### Backend (raiz do repositório)
 
 ```text
 src/main/java/br/com/bankcore/
 ├── Main.java    # inicia o Spring Boot
-├── conta/       # entidades, repositórios, serviço e controller
-├── sessao/      # entrar, consultar e sair
+├── conta/       # entidades, repositórios, serviço, controllers, regras de nome e senha
+├── sessao/      # entrar, consultar, trocar a senha e sair
 ├── limite/      # limite de tentativas
 ├── erro/        # códigos e tratamento de erros
 └── config/      # segurança e contas de desenvolvimento
@@ -104,6 +104,8 @@ src/main/resources/
 | Método e rota | Uso |
 | --- | --- |
 | `GET`, `POST`, `DELETE /api/sessao` | consultar, entrar, sair |
+| `PUT /api/sessao/senha` | `{senhaAtual, novaSenha}`; encerra as outras sessões |
+| `POST /api/contas` | abrir conta, sem sessão: `{titular, senha}`; devolve o número |
 | `GET /api/contas/{numero}` | conta e saldo |
 | `GET /api/contas/{numero}/titular` | nome do destinatário |
 | `GET /api/contas/{numero}/movimentacoes?pagina&tamanho&tipo` | extrato: `{itens, pagina, tamanho, total}`, página a partir de 0 |
@@ -133,23 +135,25 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 | 8.4 Revisão final | limite da senha corrigido, novos testes, Firefox e WebKit conferidos |
 | Limite de login por IP | falhas de um mesmo endereço contam juntas, qualquer que seja a conta |
 | 9. PostgreSQL | driver e migrações; testes de integração em um PostgreSQL real |
+| 10. Cadastro e senha | abertura de conta com número sorteado; troca de senha que encerra as outras sessões |
 
 **Última verificação (31/12/2026):**
 
-- Frontend: 72 de 72 testes, lint e checagem de tipos sem erros.
-- Backend: 43 de 43 testes no Java 21: 26 no PostgreSQL 18.7, incluindo operações simultâneas, 1 no H2 e 16 sem banco.
+- Frontend: 75 de 75 testes, lint e checagem de tipos sem erros.
+- Backend: 61 de 61 testes no Java 21: 44 no PostgreSQL 18.7, incluindo operações simultâneas, 1 no H2 e 16 sem banco.
 - Modo de produção com PostgreSQL local e usuário sem privilégios: migração, operações, reinício após encerramento forçado e recuperação depois de queda do banco.
 - `npm audit`: nenhuma vulnerabilidade conhecida.
 - Ponta a ponta no Edge, no Firefox e no WebKit (motor do Safari), com a versão de produção (`npm run preview`) e a API real: login, depósito, saque, transferência, extrato e saída. No console, só o 401 esperado da checagem de sessão antes do login.
 - Layout conferido no Edge em 1280, 800 e 360 px, com os mocks.
 - Acessibilidade no Edge, no Firefox e no WebKit em 1280, 800, 360 e 320 px, com os mocks: nenhuma violação no axe-core, incluindo contraste.
+- Abertura de conta e troca de senha no Edge em 1280, 800 e 320 px, com a API real no PostgreSQL, também sem violações. Ainda não conferidas no Firefox e no WebKit.
 - Carregamento da versão de produção no Edge, com API simulada, em celular simulado (1,6 Mbps, 150 ms de latência, CPU 4x mais lenta): login em 1,2 s na primeira visita, 0,27 s com cache e 0,45 s após uma atualização. Nenhum salto de layout.
 
 **Não testado:** Safari em um Mac ou iPhone e leitor de tela real (NVDA, VoiceOver).
 
 ## 6. Etapa atual
 
-A etapa 9, PostgreSQL, está concluída. Escolha a próxima etapa entre as pendências abaixo.
+A etapa 10, Cadastro e troca de senha, está concluída. Escolha a próxima etapa entre as pendências abaixo.
 
 ## 7. Próximas tarefas
 
@@ -163,7 +167,9 @@ A etapa 9, PostgreSQL, está concluída. Escolha a próxima etapa entre as pend�
 
 **Pendências conhecidas, fora das etapas planejadas**
 
-- [ ] Cadastro de clientes e troca de senha. Hoje as contas só são criadas no perfil `dev`.
+- [ ] Recuperação de senha e do número da conta. Exige um contato confirmado, como e-mail. Hoje, quem esquecer perde o acesso.
+- [ ] CPF e verificação de identidade. Hoje qualquer pessoa abre quantas contas quiser, até 10 por hora por IP.
+- [ ] Depósito real: hoje o cliente credita qualquer valor na própria conta.
 - [ ] Banco de produção: criar o servidor, com backup e conexão criptografada. A API já está pronta e cria as tabelas ao iniciar.
 - [ ] Publicação: HTTPS, variáveis `BANKCORE_DB_URL`, `BANKCORE_DB_USER` e `BANKCORE_DB_PASSWORD`, e frontend e API na mesma origem. O servidor precisa enviar gzip ou Brotli, `Cache-Control: max-age=31536000, immutable` para `/assets/` e `no-cache` para o `index.html`.
 - [ ] Atrás de um proxy, definir `SERVER_FORWARD_HEADERS_STRATEGY=native`. **Sem isso, todos os clientes parecem ter o mesmo IP, e 30 senhas erradas bloqueiam o login de todos.** Testado com proxy local; o Tomcat só confia em proxies de rede privada, então outro caso exige ajustar `server.tomcat.remoteip.internal-proxies`.
@@ -200,6 +206,11 @@ A etapa 9, PostgreSQL, está concluída. Escolha a próxima etapa entre as pend�
 - Sessão em cookie `HttpOnly`, de 15 minutos. O JavaScript nunca lê nem guarda credenciais.
 - CSRF pelo cookie `XSRF-TOKEN` e cabeçalho `X-XSRF-TOKEN`, que o Axios envia sozinho por estar na mesma origem. Por isso o desenvolvimento usa o proxy do Vite, sem CORS.
 - Senhas com BCrypt. Cada sessão só opera a própria conta.
+- Senhas novas: 8 caracteres ou mais, até 72 bytes, fora da lista `senhas-comuns.txt` (cerca de 100). Regras em `PoliticaDeSenha`; as contas de desenvolvimento não passam por elas.
+- Trocar a senha aumenta `versao_da_senha`. `SenhaAtualFilter` compara essa versão com a da sessão a cada requisição, então as outras sessões caem em todos os servidores.
+- Senha atual errada na troca responde 422, não 401: 401 faria o frontend tratar a sessão como expirada.
+- O número da conta é sorteado, com 8 dígitos. A abertura usa `persist`, nunca `save`: com um número repetido, `save` sobrescreveria a conta existente.
+- Limites: 10 aberturas de conta por hora por IP; 5 erros de senha atual em 15 minutos por conta.
 - Limites de login em 15 minutos: 5 tentativas por IP e conta e 30 falhas por IP, somando todas as contas. Entrar com sucesso não gasta nem renova o limite por IP. No IPv6, vale a rede /64 (`EnderecoDeOrigem`). Consultas de titular: 30 em 10 minutos.
 - Fora do perfil `dev`, a API não inicia sem um banco configurado. É proposital: evita publicar as contas de teste.
 

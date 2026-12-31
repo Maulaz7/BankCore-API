@@ -1,8 +1,10 @@
 package br.com.bankcore.config;
 
 import br.com.bankcore.conta.ContaRepository;
+import br.com.bankcore.conta.ContaService;
 import br.com.bankcore.erro.CodigoErro;
 import br.com.bankcore.erro.ErroResponse;
+import br.com.bankcore.sessao.SenhaAtualFilter;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -21,6 +23,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import tools.jackson.databind.json.JsonMapper;
@@ -29,15 +32,17 @@ import tools.jackson.databind.json.JsonMapper;
 class SegurancaConfig {
 
     @Bean
-    SecurityFilterChain filtros(HttpSecurity http, SecurityContextRepository contextos, JsonMapper json) {
+    SecurityFilterChain filtros(
+            HttpSecurity http, SecurityContextRepository contextos, JsonMapper json, ContaService contas) {
         return http
                 .authorizeHttpRequests(rotas -> rotas
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/sessao").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/sessao", "/api/contas").permitAll()
                         .anyRequest().authenticated())
                 // Cookie XSRF-TOKEN, que o Axios devolve no cabeçalho X-XSRF-TOKEN
                 .csrf(CsrfConfigurer::spa)
                 .securityContext(contexto -> contexto.securityContextRepository(contextos))
+                .addFilterBefore(new SenhaAtualFilter(contas), AnonymousAuthenticationFilter.class)
                 // Sem isto, cada visita anônima criaria uma sessão
                 .requestCache(AbstractHttpConfigurer::disable)
                 // Entrar e sair são rotas de SessaoController

@@ -17,6 +17,7 @@ export class MockApiError extends Error {
 type StoredAccount = {
   numero: number
   titular: string
+  password: string
   cents: number
   /** Newest first. */
   history: Transaction[]
@@ -28,6 +29,9 @@ const descriptions: Record<TransactionType, string> = {
   TRANSFERENCIA_ENVIADA: 'Transferência enviada',
   TRANSFERENCIA_RECEBIDA: 'Transferência recebida',
 }
+
+/** Of the accounts that exist from the start. */
+const DEFAULT_PASSWORD = '123456'
 
 /** In-memory bank with the rules of ContaBancaria.java. */
 export class MockBank {
@@ -58,6 +62,28 @@ export class MockBank {
 
   has(numero: number): boolean {
     return this.accounts.has(numero)
+  }
+
+  hasPassword(numero: number, password: unknown): boolean {
+    return this.accounts.get(numero)?.password === password
+  }
+
+  register(titular: unknown, password: unknown): AccountHolder {
+    const name = String(titular ?? '').trim()
+    if (!/^\p{L}[\p{L}\p{M} .'’-]+$/u.test(name)) {
+      throw new MockApiError(400, 'NOME_INVALIDO', 'Informe um nome válido, com até 120 caracteres.')
+    }
+    const valid = parseNewPassword(password)
+    const numero = 10_000_000 + Math.floor(Math.random() * 90_000_000)
+    this.open(numero, name, valid)
+    return this.holder(numero)
+  }
+
+  changePassword(numero: number, current: unknown, next: unknown) {
+    if (!this.hasPassword(numero, current)) {
+      throw new MockApiError(422, 'SENHA_ATUAL_INCORRETA', 'A senha atual está incorreta.')
+    }
+    this.find(numero).password = parseNewPassword(next)
   }
 
   account(numero: number): Account {
@@ -99,8 +125,8 @@ export class MockBank {
     return this.record(source, 'TRANSFERENCIA_ENVIADA', cents, date)
   }
 
-  private open(numero: number, titular: string) {
-    this.accounts.set(numero, { numero, titular, cents: 0, history: [] })
+  private open(numero: number, titular: string, password = DEFAULT_PASSWORD) {
+    this.accounts.set(numero, { numero, titular, password, cents: 0, history: [] })
   }
 
   private find(numero: number): StoredAccount {
@@ -133,6 +159,18 @@ function assertFunds(account: StoredAccount, cents: number) {
   if (cents > account.cents) {
     throw new MockApiError(422, 'SALDO_INSUFICIENTE', 'Saldo insuficiente.')
   }
+}
+
+/** Knows a single common password: the full list is in the API. */
+function parseNewPassword(value: unknown): string {
+  const password = String(value ?? '')
+  if (password.length < 8) {
+    throw new MockApiError(400, 'SENHA_CURTA', 'A senha precisa ter pelo menos 8 caracteres.')
+  }
+  if (password === '12345678') {
+    throw new MockApiError(400, 'SENHA_COMUM', 'Esta senha é muito comum. Escolha outra.')
+  }
+  return password
 }
 
 function parseAmount(valor: unknown): number {

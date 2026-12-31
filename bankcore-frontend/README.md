@@ -1,6 +1,6 @@
 # BankCore: frontend
 
-Aplicação web do BankCore. O cliente entra com o número da conta e a senha, vê o saldo, deposita, saca, transfere e consulta o extrato.
+Aplicação web do BankCore. O cliente abre uma conta, entra com o número dela e a senha, vê o saldo, deposita, saca, transfere, consulta o extrato e troca a senha.
 
 Feita com React, TypeScript e Vite. Consome a API em Spring Boot que fica na raiz deste repositório, mas também roda sozinha, com dados simulados.
 
@@ -21,7 +21,7 @@ Abra http://localhost:5173 e entre com uma das contas de teste:
 | `1001` | Sophia | `123456` |
 | `1002` | Guilherme | `123456` |
 
-Nesse modo não é preciso ter a API. Ao recarregar a página, a sessão continua, mas saldos e movimentações voltam ao início.
+Nesse modo não é preciso ter a API. Ao recarregar a página, a sessão continua, mas saldos, movimentações e senhas voltam ao início, e as contas abertas ali desaparecem.
 
 ### Com a API real
 

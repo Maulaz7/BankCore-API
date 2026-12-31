@@ -2,25 +2,74 @@ package br.com.bankcore.conta;
 
 import br.com.bankcore.erro.CodigoErro;
 import br.com.bankcore.erro.ErroDeNegocio;
+import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
+import java.security.SecureRandom;
+import java.util.Optional;
 import java.util.function.Supplier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ContaService {
 
+    /** Oito dígitos. Sorteado: um número sequencial revelaria quantos clientes existem. */
+    private static final int PRIMEIRO_NUMERO = 10_000_000;
+    private static final int LIMITE_DO_NUMERO = 100_000_000;
+
+    private final SecureRandom sorteio = new SecureRandom();
     private final ContaRepository contas;
     private final MovimentacaoRepository movimentacoes;
     private final OperacaoRepository operacoes;
+    private final PasswordEncoder senhas;
+    private final EntityManager entidades;
 
-    ContaService(ContaRepository contas, MovimentacaoRepository movimentacoes, OperacaoRepository operacoes) {
+    ContaService(ContaRepository contas, MovimentacaoRepository movimentacoes, OperacaoRepository operacoes,
+            PasswordEncoder senhas, EntityManager entidades) {
         this.contas = contas;
         this.movimentacoes = movimentacoes;
         this.operacoes = operacoes;
+        this.senhas = senhas;
+        this.entidades = entidades;
+    }
+
+    /** Abre uma conta sem saldo, com um número novo. */
+    @Transactional
+    public ContaBancaria abrir(String titular, String senha) {
+        String nome = NomeDoTitular.ler(titular);
+        PoliticaDeSenha.validar(senha);
+
+        int numero;
+        do {
+            numero = sorteio.nextInt(PRIMEIRO_NUMERO, LIMITE_DO_NUMERO);
+        } while (contas.existsById(numero));
+
+        ContaBancaria conta = new ContaBancaria(nome, numero, senhas.encode(senha));
+        // Não use save: se outra requisição criar o mesmo número, ele sobrescreveria a conta dela
+        entidades.persist(conta);
+        return conta;
+    }
+
+    /** Devolve a nova versão da senha. */
+    @Transactional
+    public int trocarSenha(int numero, String atual, String nova) {
+        ContaBancaria conta = bloquear(numero);
+        if (atual == null || PoliticaDeSenha.excedeOLimite(atual) || !senhas.matches(atual, conta.getSenhaHash())) {
+            throw new ErroDeNegocio(CodigoErro.SENHA_ATUAL_INCORRETA);
+        }
+        PoliticaDeSenha.validar(nova);
+        conta.trocarSenha(senhas.encode(nova));
+        return conta.getVersaoDaSenha();
+    }
+
+    /** Vazio se a conta não existe. */
+    @Transactional(readOnly = true)
+    public Optional<Integer> versaoDaSenha(int numero) {
+        return contas.buscarVersaoDaSenha(numero);
     }
 
     @Transactional(readOnly = true)
