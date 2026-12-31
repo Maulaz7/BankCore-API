@@ -11,9 +11,15 @@
   color: var(--color-accent-text);
 }
 
+/* Holds only the Badge */
+.badge {
+  display: inline-flex;
+}
+
 /* Collapsed sidebar: icon only, name kept for screen readers */
 @container sidebar (max-width: 8rem) {
-  .name {
+  .name,
+  .badge {
     position: absolute;
     width: 1px;
     height: 1px;

@@ -1,4 +1,5 @@
 import axios, { isAxiosError, isCancel } from 'axios'
+import { isDemo } from '@/config/demo'
 import { toApiError } from './apiError'
 
 export const SESSION_URL = '/sessao'
@@ -33,8 +34,8 @@ api.interceptors.response.use(undefined, (error: unknown) => {
   return Promise.reject(apiError)
 })
 
-// Vite replaces the condition at build time, so production bundles drop the mocks
-if (import.meta.env.DEV && import.meta.env.VITE_USE_MOCKS === 'true') {
+// Vite replaces the condition at build time, so normal production bundles drop the mocks
+if ((import.meta.env.DEV || isDemo) && import.meta.env.VITE_USE_MOCKS === 'true') {
   const mock = import('./mock/mockAdapter').then(({ createMockAdapter }) =>
     createMockAdapter({ storage: sessionStorage }),
   )

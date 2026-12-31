@@ -54,6 +54,7 @@ As contas de teste são as mesmas. Os dados ficam gravados na pasta `data/`, na 
 | `npm run test:watch` | Executa os testes a cada alteração |
 | `npm run lint` | Verifica o código com o oxlint |
 | `npm run build` | Checa os tipos e gera a versão de produção em `dist/` |
+| `npm run build:demo` | Gera a demonstração pública, com dados simulados e sem API |
 | `npm run preview` | Abre a versão de produção em http://localhost:4173; precisa da API rodando |
 
 ## Organização do código

@@ -1,7 +1,9 @@
 import { useRef, type ReactNode } from 'react'
 import { Brand } from '@/components/layout/Brand'
+import { isDemo } from '@/config/demo'
 import { useFocusOnNavigation } from '@/hooks/useFocusOnNavigation'
 import styles from './AuthPage.module.css'
+import { DemoNotice } from './DemoNotice'
 
 type AuthPageProps = {
   /** Browser tab title. */
@@ -23,6 +25,7 @@ export function AuthPage({ title, heading, children }: AuthPageProps) {
         <h1 tabIndex={-1} className={styles.title}>
           {heading}
         </h1>
+        {isDemo && <DemoNotice />}
         {children}
       </div>
     </main>

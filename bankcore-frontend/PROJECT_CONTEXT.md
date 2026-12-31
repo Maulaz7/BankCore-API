@@ -2,7 +2,7 @@
 
 Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
 
-**Situação:** etapas 0 a 10 concluídas; falta conferir com um leitor de tela real. O código está na branch `master` do repositório privado [Maulaz7/BankCore-API](https://github.com/Maulaz7/BankCore-API).
+**Situação:** etapas 0 a 12 concluídas; falta conferir com um leitor de tela real. O código está na branch `master` de [Maulaz7/BankCore-API](https://github.com/Maulaz7/BankCore-API), repositório público, e a demonstração em https://maulaz7.github.io/BankCore-API/.
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -137,6 +137,7 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 | 9. PostgreSQL | driver e migrações; testes de integração em um PostgreSQL real |
 | 10. Cadastro e senha | abertura de conta com número sorteado; troca de senha que encerra as outras sessões |
 | 11. Apresentação | `README.md` na raiz, com capturas em `docs/imagens/`; refaça-as se o visual mudar |
+| 12. Demonstração | interface com dados simulados no GitHub Pages, publicada a cada envio para `master` depois que os testes passam |
 
 **Última verificação (31/12/2026):**
 
@@ -155,7 +156,7 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 
 ## 6. Etapa atual
 
-A etapa 10, Cadastro e troca de senha, está concluída. Escolha a próxima etapa entre as pendências abaixo.
+A etapa 12, Demonstração, está concluída. Escolha a próxima etapa entre as pendências abaixo.
 
 ## 7. Próximas tarefas
 
@@ -169,7 +170,6 @@ A etapa 10, Cadastro e troca de senha, está concluída. Escolha a próxima etap
 
 **Pendências conhecidas, fora das etapas planejadas**
 
-- [ ] Portfólio: demonstração publicada, com aviso de dinheiro fictício, e repositório público.
 - [ ] Só para uso real: recuperação de senha e do número da conta. Exige um contato confirmado, como e-mail. Hoje, quem esquecer perde o acesso.
 - [ ] CPF e verificação de identidade. Hoje qualquer pessoa abre quantas contas quiser, até 10 por hora por IP.
 - [ ] Depósito real: hoje o cliente credita qualquer valor na própria conta.
@@ -219,7 +219,8 @@ A etapa 10, Cadastro e troca de senha, está concluída. Escolha a próxima etap
 
 **Mocks**
 
-- Ficam no adapter do Axios, então telas e services são os mesmos com ou sem API. Só entram com `DEV` e `VITE_USE_MOCKS=true`, e não vão para o bundle de produção.
+- Ficam no adapter do Axios, então telas e services são os mesmos com ou sem API. Só entram com `VITE_USE_MOCKS=true` em desenvolvimento ou no modo `demo`. O `npm run build` normal não os inclui.
+- O modo `demo` (`npm run build:demo`, `config/demo.ts`) gera a demonstração pública: mostra o aviso de dinheiro fictício e usa a subpasta `/BankCore-API/`. Se o repositório mudar de nome, atualize o script no `package.json`.
 
 **Interface**
 
@@ -247,7 +248,7 @@ A etapa 10, Cadastro e troca de senha, está concluída. Escolha a próxima etap
 
 **Aviso conhecido:** ao iniciar, o Flyway informa que a versão do H2 é mais nova que a verificada por ele. Não causou falhas.
 
-**Código anterior do backend:** `ContaBancaria` e `Movimentacao` foram reescritas no pacote `conta`, e `Main` deixou de ser a demonstração no console. `Depósito.java` (vazio) e `org/example/Main.java` (exemplo do IntelliJ) foram removidos. Há uma cópia do original em `%TEMP%\claude\s\743163839427\scratchpad\backend-antes`; a pasta é temporária e pode ser apagada pelo sistema.
+**Código anterior do backend:** `ContaBancaria` e `Movimentacao` foram reescritas no pacote `conta`, e `Main` deixou de ser a demonstração no console. `Depósito.java` (vazio) e `org/example/Main.java` (exemplo do IntelliJ) foram removidos.
 
 ## Como retomar
 

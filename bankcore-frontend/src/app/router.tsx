@@ -11,33 +11,37 @@ import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { StatementPage } from '@/features/transactions/StatementPage'
 import { TransfersPage } from '@/features/transfers/TransfersPage'
 
-export const router = createBrowserRouter([
-  {
-    errorElement: <ErrorPage />,
-    children: [
-      { path: paths.login, element: <LoginPage /> },
-      { path: paths.openAccount, element: <OpenAccountPage /> },
-      {
-        element: <RequireSession />,
-        children: [
-          {
-            element: <AppLayout />,
-            children: [
-              {
-                // Pathless route: keeps the layout visible when a page throws
-                errorElement: <ErrorPage />,
-                children: [
-                  { path: paths.dashboard, element: <DashboardPage /> },
-                  { path: paths.transfers, element: <TransfersPage /> },
-                  { path: paths.statement, element: <StatementPage /> },
-                  { path: paths.changePassword, element: <ChangePasswordPage /> },
-                  { path: '*', element: <NotFoundPage /> },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-])
+export const router = createBrowserRouter(
+  [
+    {
+      errorElement: <ErrorPage />,
+      children: [
+        { path: paths.login, element: <LoginPage /> },
+        { path: paths.openAccount, element: <OpenAccountPage /> },
+        {
+          element: <RequireSession />,
+          children: [
+            {
+              element: <AppLayout />,
+              children: [
+                {
+                  // Pathless route: keeps the layout visible when a page throws
+                  errorElement: <ErrorPage />,
+                  children: [
+                    { path: paths.dashboard, element: <DashboardPage /> },
+                    { path: paths.transfers, element: <TransfersPage /> },
+                    { path: paths.statement, element: <StatementPage /> },
+                    { path: paths.changePassword, element: <ChangePasswordPage /> },
+                    { path: '*', element: <NotFoundPage /> },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  // The demonstration is served from a subfolder
+  { basename: import.meta.env.BASE_URL },
+)

@@ -4,6 +4,8 @@
 
 Banco digital completo, com API em Java e Spring Boot e aplicação web em React. O cliente abre uma conta, entra, deposita, saca, transfere e consulta o extrato.
 
+**[Abrir a demonstração](https://maulaz7.github.io/BankCore-API/)**: entre com a conta `1001` e a senha `123456`. Ela roda só no navegador, com dados simulados; a API em Java está neste repositório.
+
 > Projeto de portfólio. As contas e o dinheiro são fictícios.
 
 ![Dashboard com o saldo, os atalhos para transferir, depositar e sacar, e as últimas movimentações](docs/imagens/dashboard.png)
