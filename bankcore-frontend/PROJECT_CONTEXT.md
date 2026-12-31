@@ -2,7 +2,7 @@
 
 Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
 
-**Situação:** etapas 0 a 14 concluídas; faltam a bolsa de valores (15) e conferir com um leitor de tela real. O código está na branch `master` de [Maulaz7/BankCore-API](https://github.com/Maulaz7/BankCore-API), repositório público, e a demonstração em https://maulaz7.github.io/BankCore-API/.
+**Situação:** etapas 0 a 15 concluídas; falta conferir com um leitor de tela real. O código está na branch `master` de [Maulaz7/BankCore-API](https://github.com/Maulaz7/BankCore-API), repositório público, e a demonstração em https://maulaz7.github.io/BankCore-API/.
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -13,7 +13,7 @@ Construir uma aplicação bancária profissional, com código limpo, organizado,
 - **Backend** (raiz do repositório): API REST em Java.
 - **Frontend** (`bankcore-frontend/`): aplicação React separada, que consome a API.
 
-O que o usuário já consegue fazer: abrir uma conta, entrar com número da conta e senha, ver o saldo e o resumo de 12 meses, depositar, sacar, transferir, consultar o extrato, pedir e usar um cartão de crédito simulado, trocar a senha e sair.
+O que o usuário já consegue fazer: abrir uma conta, entrar com número da conta e senha, ver o saldo e o resumo de 12 meses, depositar, sacar, transferir, consultar o extrato, pedir e usar um cartão de crédito simulado, acompanhar ações fictícias da bolsa, trocar a senha e sair.
 
 ### Como rodar
 
@@ -74,6 +74,7 @@ bankcore-frontend/
     │   ├── accounts/     # conta e saldo
     │   ├── cards/        # cartão, fatura, compra simulada e pagamento
     │   ├── dashboard/    # página inicial, totais do mês e gráfico
+    │   ├── stocks/       # bolsa: cotações, gráfico e favoritas
     │   ├── transactions/ # extrato, depósito e saque
     │   └── transfers/    # transferência com confirmação
     ├── services/         # Axios, erros, idempotência e mock/
@@ -84,7 +85,7 @@ bankcore-frontend/
     └── test/             # setup e renderPage
 ```
 
-Rotas: `/entrar`, `/abrir-conta`, `/` (dashboard), `/transferencias`, `/cartao`, `/extrato`, `/alterar-senha`.
+Rotas: `/entrar`, `/abrir-conta`, `/` (dashboard), `/transferencias`, `/cartao`, `/bolsa`, `/extrato`, `/alterar-senha`.
 
 ### Backend (raiz do repositório)
 
@@ -93,6 +94,7 @@ src/main/java/br/com/bankcore/
 ├── Main.java    # inicia o Spring Boot
 ├── conta/       # entidades, repositórios, serviço, controllers, regras de nome e senha
 ├── cartao/      # cartão, fatura e lançamentos
+├── bolsa/       # ações fictícias, simulador de preços e favoritas
 ├── sessao/      # entrar, consultar, trocar a senha e sair
 ├── limite/      # limite de tentativas
 ├── erro/        # códigos e tratamento de erros
@@ -123,6 +125,9 @@ src/main/resources/
 | `GET /api/contas/{numero}/cartao/lancamentos?pagina&tamanho` | compras e pagamentos |
 | `POST /api/contas/{numero}/cartao/compras` | `{estabelecimento, valor}` |
 | `POST /api/contas/{numero}/cartao/pagamentos` | `{valor}`; sai do saldo e aparece no extrato |
+| `GET /api/bolsa/acoes` | `{atualizadoEm, acoes: [{codigo, nome, setor, preco, variacao, favorita}]}` |
+| `GET /api/bolsa/acoes/{codigo}/historico?periodo` | 61 pontos; `DIA`, `SEMANA`, `MES` ou `ANO` |
+| `PUT`, `DELETE /api/bolsa/favoritas/{codigo}` | favoritas da conta conectada |
 
 Depósito, saque, transferência, compra e pagamento levam o cabeçalho `Idempotency-Key`. Erros seguem `{codigo, mensagem}`; os códigos estão em `erro/CodigoErro.java`.
 
@@ -151,12 +156,13 @@ Depósito, saque, transferência, compra e pagamento levam o cabeçalho `Idempot
 | 12. Demonstração | interface com dados simulados no GitHub Pages, publicada a cada envio para `master` depois que os testes passam |
 | 13. Novo layout | sidebar solta, titular no topo, totais do mês com variação, gráfico de 12 meses e consulta `resumo` na API |
 | 14. Cartão de crédito | cartão, limite, fatura, bloqueio, compra simulada e pagamento com o saldo, na API e nas telas |
+| 15. Bolsa de valores | cotações simuladas, gráfico por período, favoritas e resumo no dashboard; `README.md` e capturas atualizados |
 
 **Última verificação (31/12/2026):**
 
-- Frontend: 95 de 95 testes, lint e checagem de tipos sem erros.
-- Backend: 76 de 76 testes no Java 21: 58 no PostgreSQL 18.7, incluindo operações simultâneas, 2 no H2 e 16 sem banco.
-- Etapas 13 e 14: Edge, Firefox e WebKit, de 320 a 1600 px com os mocks (nenhuma violação no axe-core) e em 1366 px com a API real no H2.
+- Frontend: 110 de 110 testes, lint e checagem de tipos sem erros.
+- Backend: 90 de 90 testes no Java 21: 62 no PostgreSQL 18.7, incluindo operações simultâneas, 2 no H2 e 26 sem banco.
+- Etapas 13 a 15: Edge, Firefox e WebKit, de 320 a 1600 px com os mocks (nenhuma violação no axe-core) e em 1366 px com a API real no H2.
 - Modo de produção com PostgreSQL local e usuário sem privilégios: migração, operações, reinício após encerramento forçado e recuperação depois de queda do banco.
 - `npm audit`: nenhuma vulnerabilidade conhecida.
 - GitHub Actions (Linux): testes do backend e do frontend, lint e build passaram. Rodam a cada envio para `master` e em pull requests (`.github/workflows/testes.yml`).
@@ -170,15 +176,9 @@ Depósito, saque, transferência, compra e pagamento levam o cabeçalho `Idempot
 
 ## 6. Etapa atual
 
-A etapa 14, Cartão de crédito, está concluída. A próxima é a 15.
+A etapa 15, Bolsa de valores, está concluída. Escolha a próxima entre as pendências abaixo.
 
 ## 7. Próximas tarefas
-
-**Etapa 15, Bolsa de valores**
-
-- [ ] Página com lista de ações, variação do dia, gráfico e favoritas; resumo no dashboard. Só acompanhamento, sem compra e venda.
-- [ ] Cotações simuladas, de empresas fictícias, com aviso na tela: um serviço real exigiria uma chave, exposta na demonstração.
-- [ ] Refazer as capturas de `docs/imagens/`, que ainda mostram o layout anterior, e incluir o cartão e a bolsa no `README.md` da raiz.
 
 **Etapa 8, Qualidade**
 
@@ -210,7 +210,7 @@ A etapa 14, Cartão de crédito, está concluída. A próxima é a 15.
 **Desempenho**
 
 - As páginas ficam no mesmo arquivo, sem carregamento sob demanda. React, React Router e Axios são cerca de 90% do JavaScript: dividir por página economizaria só 5 kB e deixou a primeira visita de 0,1 a 0,3 s mais lenta. Reavalie se uma página trouxer uma biblioteca pesada, como a de gráficos.
-- As bibliotecas ficam em `vendor`, separadas do código do app (`vite.config.ts`). Após uma atualização, quem já usou o sistema baixa cerca de 11 kB em vez de 135 kB, desde que o servidor envie os cabeçalhos de cache.
+- As bibliotecas ficam em `vendor`, separadas do código do app (`vite.config.ts`). Após uma atualização, quem já usou o sistema baixa cerca de 25 kB em vez de 150 kB, desde que o servidor envie os cabeçalhos de cache.
 
 **Dinheiro e operações**
 
@@ -232,6 +232,14 @@ A etapa 14, Cartão de crédito, está concluída. A próxima é a 15.
 - O pagamento debita a conta e abate a fatura na mesma transação. Compras não aparecem no extrato, só o pagamento.
 - Depois de uma operação, os botões de pagar e bloquear esperam os dados novos: antes, a fatura podia abrir com o valor antigo.
 - `EntryList` desenha as listas do extrato e da fatura.
+
+**Bolsa**
+
+- As empresas ficam no enum `Acao` e são fictícias; os códigos não têm número, para não parecerem com os da B3. A tela avisa que as cotações são simuladas.
+- `Simulador` calcula o preço a partir do código e do horário: nada é guardado, e todos os servidores concordam. Os mocks usam a mesma ideia, com outros preços.
+- A variação do dia conta desde a meia-noite de Brasília. Os preços mudam a cada minuto.
+- `useAutoRefresh` atualiza a cada 30 segundos e para após 5 minutos sem uso ou com a página oculta. **Sem isso, a sessão nunca expiraria em um computador abandonado.**
+- Se uma atualização falha, os últimos preços continuam na tela, com um aviso.
 
 **Resumo mensal**
 

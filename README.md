@@ -2,18 +2,18 @@
 
 [![Testes](https://github.com/Maulaz7/BankCore-API/actions/workflows/testes.yml/badge.svg)](https://github.com/Maulaz7/BankCore-API/actions/workflows/testes.yml)
 
-Banco digital completo, com API em Java e Spring Boot e aplicação web em React. O cliente abre uma conta, entra, deposita, saca, transfere e consulta o extrato.
+Banco digital completo, com API em Java e Spring Boot e aplicação web em React. O cliente abre uma conta, deposita, saca, transfere, consulta o extrato, usa um cartão de crédito e acompanha ações da bolsa.
 
 **[Abrir a demonstração](https://maulaz7.github.io/BankCore-API/)**: entre com a conta `1001` e a senha `123456`. Ela roda só no navegador, com dados simulados; a API em Java está neste repositório.
 
-> Projeto de portfólio. As contas e o dinheiro são fictícios.
+> Projeto de portfólio. As contas, o dinheiro, o cartão, as empresas da bolsa e suas cotações são fictícios.
 
-![Dashboard com o saldo, os atalhos para transferir, depositar e sacar, e as últimas movimentações](docs/imagens/dashboard.png)
+![Dashboard com o saldo, o gráfico de entradas e saídas, a bolsa, o cartão de crédito e as últimas movimentações](docs/imagens/dashboard.png)
 
 ## O que há de interessante no código
 
-**O saldo continua certo sob concorrência.** Cada operação bloqueia as contas envolvidas, sempre na mesma ordem. Vinte saques simultâneos não passam do saldo, e transferências cruzadas não travam uma à outra.
-[Serviço](src/main/java/br/com/bankcore/conta/ContaService.java) · [Teste](src/test/java/br/com/bankcore/conta/ContaServiceConcorrenciaTest.java)
+**O saldo continua certo sob concorrência.** Cada operação bloqueia as contas envolvidas, sempre na mesma ordem. Vinte saques simultâneos não passam do saldo, vinte compras não passam do limite do cartão, e transferências cruzadas não travam uma à outra.
+[Serviço](src/main/java/br/com/bankcore/conta/ContaService.java) · [Teste](src/test/java/br/com/bankcore/conta/ContaServiceConcorrenciaTest.java) · [Teste do cartão](src/test/java/br/com/bankcore/cartao/CartaoTest.java)
 
 **Reenviar não duplica a operação.** Se a conexão cai no meio de uma transferência e o cliente tenta de novo, o frontend envia a mesma chave de idempotência, e a API devolve o resultado da primeira vez.
 [Frontend](bankcore-frontend/src/hooks/useOperation.ts) · [Teste da API](src/test/java/br/com/bankcore/ApiTest.java)
@@ -27,10 +27,17 @@ Banco digital completo, com API em Java e Spring Boot e aplicação web em React
 **A interface funciona pelo teclado.** O foco acompanha a navegação, os erros levam ao campo certo e nenhuma tela tem violações das regras WCAG verificadas pelo axe-core, no Edge, no Firefox e no WebKit.
 [Foco na navegação](bankcore-frontend/src/hooks/useFocusOnNavigation.ts)
 
-**Os testes usam o banco da produção.** A API é testada em um PostgreSQL real, que o Maven baixa e inicia sozinho. São 61 testes no backend e 75 no frontend, executados a cada envio.
+**Os gráficos são SVG próprio, sem biblioteca.** Dá para lê-los com o mouse, o toque, o teclado ou um leitor de tela. Os preços da bolsa se atualizam sozinhos, mas param quando ninguém usa a página, para a sessão poder expirar.
+[Gráfico de preços](bankcore-frontend/src/features/stocks/PriceChart.tsx) · [Atualização](bankcore-frontend/src/hooks/useAutoRefresh.ts)
+
+**Os testes usam o banco da produção.** A API é testada em um PostgreSQL real, que o Maven baixa e inicia sozinho. São 90 testes no backend e 110 no frontend, executados a cada envio.
 [Configuração](src/test/java/br/com/bankcore/PostgresDeTeste.java)
 
 ## Telas
+
+| Cartão de crédito | Bolsa de valores |
+| --- | --- |
+| ![Página do cartão com o limite, a fatura atual e as compras](docs/imagens/cartao.png) | ![Página da bolsa com o gráfico de uma ação e a lista de cotações](docs/imagens/bolsa.png) |
 
 | Transferência com confirmação | Extrato com filtro e paginação |
 | --- | --- |
@@ -106,6 +113,8 @@ flowchart LR
 ```text
 ├── src/main/java/br/com/bankcore/
 │   ├── conta/     # contas, movimentações, transferências e cadastro
+│   ├── cartao/    # cartão de crédito e fatura
+│   ├── bolsa/     # cotações simuladas e favoritas
 │   ├── sessao/    # login, troca de senha e saída
 │   ├── limite/    # limite de tentativas
 │   ├── erro/      # erros previstos pelo contrato da API
@@ -116,7 +125,7 @@ flowchart LR
 
 ## Limites conhecidos
 
-Por ser uma demonstração, o cliente deposita qualquer valor na própria conta, não há verificação de identidade e não é possível recuperar uma senha esquecida.
+Por ser uma demonstração, o cliente deposita qualquer valor na própria conta, não há verificação de identidade e não é possível recuperar uma senha esquecida. A fatura do cartão não tem vencimento nem juros, e a bolsa é só para acompanhar: não há compra nem venda.
 
 ## Mais detalhes
 

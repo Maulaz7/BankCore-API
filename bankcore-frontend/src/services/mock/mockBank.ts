@@ -24,6 +24,7 @@ type StoredAccount = {
   /** Newest first. */
   history: Transaction[]
   card?: StoredCard
+  favorites: Set<string>
 }
 
 type StoredCard = {
@@ -98,6 +99,8 @@ export class MockBank {
     this.purchase(1001, 'Mercado Bom Preço', '284.90', daysAgo(9))
     this.purchase(1001, 'Farmácia Central', '67.35', daysAgo(4))
     this.purchase(1001, 'Livraria do Porto', '119.80', hoursAgo(20))
+
+    for (const codigo of ['GRNL', 'NUVM', 'VLUZ']) this.favorites(1001).add(codigo)
   }
 
   has(numero: number): boolean {
@@ -263,6 +266,11 @@ export class MockBank {
     return this.record(account, 'PAGAMENTO_FATURA', cents)
   }
 
+  /** Codes of the stocks the customer follows. */
+  favorites(numero: number): Set<string> {
+    return this.find(numero).favorites
+  }
+
   private findCard(numero: number): StoredCard {
     const { card } = this.find(numero)
     if (!card) {
@@ -272,7 +280,7 @@ export class MockBank {
   }
 
   private open(numero: number, titular: string, password = DEFAULT_PASSWORD) {
-    this.accounts.set(numero, { numero, titular, password, cents: 0, history: [] })
+    this.accounts.set(numero, { numero, titular, password, cents: 0, history: [], favorites: new Set() })
   }
 
   private find(numero: number): StoredAccount {

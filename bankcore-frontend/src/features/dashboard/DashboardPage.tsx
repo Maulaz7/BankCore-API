@@ -9,6 +9,7 @@ import { BalanceCard } from '@/features/accounts/BalanceCard'
 import { useAccount } from '@/features/accounts/useAccount'
 import { useCurrentAccountNumber } from '@/features/auth/useCurrentAccountNumber'
 import { CardSummary } from '@/features/cards/CardSummary'
+import { StocksSummary } from '@/features/stocks/StocksSummary'
 import { OperationDialog, type OperationKind } from '@/features/transactions/OperationDialog'
 import { TransactionList } from '@/features/transactions/TransactionList'
 import { useTransactions } from '@/features/transactions/useTransactions'
@@ -66,6 +67,7 @@ export function DashboardPage() {
             </Button>
           </div>
           <MonthlyChart summary={summary} className={styles.chart} />
+          <StocksSummary className={styles.stocks} />
           <div className={styles.side}>
             <CardSummary />
             <Card

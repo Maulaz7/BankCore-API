@@ -7,6 +7,20 @@ export function formatDateTime(iso: string, timeZone?: string): string {
   }).format(new Date(iso))
 }
 
+/** "14:32", in the browser time zone. */
+export function formatTime(iso: string): string {
+  return new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short' }).format(new Date(iso))
+}
+
+/** "31/12/26", in the browser time zone. */
+export function formatDay(iso: string): string {
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit',
+  }).format(new Date(iso))
+}
+
 const monthFormats = {
   short: { month: 'short' },
   long: { month: 'long' },

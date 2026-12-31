@@ -1,5 +1,7 @@
 package br.com.bankcore.config;
 
+import br.com.bankcore.bolsa.Acao;
+import br.com.bankcore.bolsa.BolsaService;
 import br.com.bankcore.cartao.CartaoService;
 import br.com.bankcore.conta.ContaBancaria;
 import br.com.bankcore.conta.ContaRepository;
@@ -10,7 +12,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-/** Cria as contas 1001, com cartão, e 1002, com senha 123456, se o banco estiver vazio. */
+/** Cria as contas 1001, com cartão e ações favoritas, e 1002, com senha 123456, se o banco estiver vazio. */
 @Component
 @Profile("dev")
 class DadosDeDesenvolvimento implements CommandLineRunner {
@@ -18,13 +20,15 @@ class DadosDeDesenvolvimento implements CommandLineRunner {
     private final ContaRepository contas;
     private final ContaService service;
     private final CartaoService cartoes;
+    private final BolsaService bolsa;
     private final PasswordEncoder senhas;
 
     DadosDeDesenvolvimento(ContaRepository contas, ContaService service, CartaoService cartoes,
-            PasswordEncoder senhas) {
+            BolsaService bolsa, PasswordEncoder senhas) {
         this.contas = contas;
         this.service = service;
         this.cartoes = cartoes;
+        this.bolsa = bolsa;
         this.senhas = senhas;
     }
 
@@ -42,5 +46,9 @@ class DadosDeDesenvolvimento implements CommandLineRunner {
         cartoes.comprar(1001, "Mercado Bom Preço", new BigDecimal("284.90"), "compra-1");
         cartoes.comprar(1001, "Farmácia Central", new BigDecimal("67.35"), "compra-2");
         cartoes.comprar(1001, "Livraria do Porto", new BigDecimal("119.80"), "compra-3");
+
+        bolsa.favoritar(1001, Acao.GRNL);
+        bolsa.favoritar(1001, Acao.NUVM);
+        bolsa.favoritar(1001, Acao.VLUZ);
     }
 }

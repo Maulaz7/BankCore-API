@@ -7,12 +7,17 @@ type QueryState<T> =
   /** `previous` is the last loaded data, which may belong to another query. */
   | { status: 'loading'; previous?: T }
   | { status: 'success'; data: T }
-  | { status: 'error'; error: ApiError }
+  /** `previous` as above, for screens that prefer old data to none. */
+  | { status: 'error'; error: ApiError; previous?: T }
 
 /** Keeps the last loaded data on screen while a reload is running. */
 export function latestData<T>(state: QueryState<T>): T | undefined {
   if (state.status === 'success') return state.data
   return state.status === 'loading' ? state.previous : undefined
+}
+
+function loadedData<T>(state?: QueryState<T>): T | undefined {
+  return state?.status === 'success' ? state.data : state?.previous
 }
 
 type Settled<T> = {
@@ -31,13 +36,15 @@ export function useQuery<T>(query: Query<T>): QueryState<T> & { reload: () => vo
 
   useEffect(() => {
     const controller = new AbortController()
-    const settle = (state: QueryState<T>) => {
-      if (!controller.signal.aborted) setSettled({ query, attempt, state })
+    const settle = (toState: (previous?: T) => QueryState<T>) => {
+      if (controller.signal.aborted) return
+      setSettled((current) => ({ query, attempt, state: toState(loadedData(current?.state)) }))
     }
 
     query(controller.signal).then(
-      (data) => settle({ status: 'success', data }),
-      (error: unknown) => settle({ status: 'error', error: toApiError(error) }),
+      (data) => settle(() => ({ status: 'success', data })),
+      (error: unknown) =>
+        settle((previous) => ({ status: 'error', error: toApiError(error), previous })),
     )
     return () => controller.abort()
   }, [query, attempt])
@@ -46,8 +53,9 @@ export function useQuery<T>(query: Query<T>): QueryState<T> & { reload: () => vo
 
   // A result from a previous query or attempt never reaches the screen
   const isCurrent = settled?.query === query && settled.attempt === attempt
-  const previous = settled?.state.status === 'success' ? settled.state.data : undefined
-  const state: QueryState<T> = isCurrent ? settled.state : { status: 'loading', previous }
+  const state: QueryState<T> = isCurrent
+    ? settled.state
+    : { status: 'loading', previous: loadedData(settled?.state) }
 
   return { ...state, reload }
 }

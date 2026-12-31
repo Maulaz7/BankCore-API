@@ -1,4 +1,4 @@
-import { ArrowLeftRight, CreditCard, LayoutDashboard, ReceiptText } from 'lucide-react'
+import { ArrowLeftRight, ChartNoAxesCombined, CreditCard, LayoutDashboard, ReceiptText } from 'lucide-react'
 import { NavLink } from 'react-router'
 import { paths } from '@/config/paths'
 import { cx } from '@/utils/cx'
@@ -8,6 +8,7 @@ const items = [
   { to: paths.dashboard, label: 'Dashboard', icon: LayoutDashboard },
   { to: paths.transfers, label: 'Transferências', icon: ArrowLeftRight },
   { to: paths.card, label: 'Cartão', icon: CreditCard },
+  { to: paths.stocks, label: 'Bolsa', icon: ChartNoAxesCombined },
   { to: paths.statement, label: 'Extrato', icon: ReceiptText },
 ]
 

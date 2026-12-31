@@ -4,6 +4,7 @@ export const paths = {
   dashboard: '/',
   transfers: '/transferencias',
   card: '/cartao',
+  stocks: '/bolsa',
   statement: '/extrato',
   changePassword: '/alterar-senha',
 } as const

@@ -6,6 +6,7 @@ import {
   type InternalAxiosRequestConfig,
 } from 'axios'
 import { MockApiError, MockBank } from './mockBank'
+import { history, isStock, quote } from './mockMarket'
 
 type Result = { status: number; body?: unknown }
 
@@ -102,7 +103,22 @@ function handle(bank: MockBank, session: MockSession, config: InternalAxiosReque
       return { status: 204 }
     }
 
-    let match = /^GET \/contas\/(\d+)$/.exec(route)
+    if (route === 'GET /bolsa/acoes') return { status: 200, body: quote(bank.favorites(account)) }
+
+    let match = /^GET \/bolsa\/acoes\/(\w+)\/historico$/.exec(route)
+    if (match && isStock(match[1])) {
+      return { status: 200, body: history(match[1], config.params?.periodo) }
+    }
+
+    match = /^(PUT|DELETE) \/bolsa\/favoritas\/(\w+)$/.exec(route)
+    if (match && isStock(match[2])) {
+      const favorites = bank.favorites(account)
+      if (match[1] === 'PUT') favorites.add(match[2])
+      else favorites.delete(match[2])
+      return { status: 204 }
+    }
+
+    match = /^GET \/contas\/(\d+)$/.exec(route)
     if (match) return { status: 200, body: bank.account(own(Number(match[1]))) }
 
     match = /^GET \/contas\/(\d+)\/titular$/.exec(route)

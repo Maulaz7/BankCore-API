@@ -54,7 +54,8 @@
     grid-template:
       'totals totals' auto
       'actions actions' auto
-      'chart side' auto / 1fr 23rem;
+      'chart side' auto
+      'stocks side' 1fr / 1fr 23rem;
     align-items: start;
   }
 
@@ -70,6 +71,10 @@
     grid-area: chart;
   }
 
+  .stocks {
+    grid-area: stocks;
+  }
+
   .side {
     grid-area: side;
   }
@@ -81,6 +86,7 @@
     grid-template:
       'totals side' auto
       'actions side' auto
-      'chart side' 1fr / 1fr 23rem;
+      'chart side' auto
+      'stocks side' 1fr / 1fr 23rem;
   }
 }
