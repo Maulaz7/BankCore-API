@@ -122,3 +122,7 @@ Por ser uma demonstração, o cliente deposita qualquer valor na própria conta,
 
 - [README do frontend](bankcore-frontend/README.md): comandos e organização da interface.
 - [Contexto do projeto](bankcore-frontend/PROJECT_CONTEXT.md): contrato da API, decisões técnicas e problemas resolvidos.
+
+## Licença
+
+Distribuído sob a [licença MIT](LICENSE).
