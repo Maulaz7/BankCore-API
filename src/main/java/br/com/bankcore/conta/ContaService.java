@@ -5,6 +5,10 @@ import br.com.bankcore.erro.ErroDeNegocio;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.springframework.data.domain.Page;
@@ -20,6 +24,10 @@ public class ContaService {
     /** Oito dígitos. Sorteado: um número sequencial revelaria quantos clientes existem. */
     private static final int PRIMEIRO_NUMERO = 10_000_000;
     private static final int LIMITE_DO_NUMERO = 100_000_000;
+
+    /** Define quando um mês começa, onde quer que o servidor esteja. */
+    static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
+    private static final int MESES_DO_RESUMO = 12;
 
     private final SecureRandom sorteio = new SecureRandom();
     private final ContaRepository contas;
@@ -84,6 +92,34 @@ public class ContaService {
         return tipo == null
                 ? movimentacoes.findByContaNumero(numero, pedido)
                 : movimentacoes.findByContaNumeroAndTipo(numero, tipo, pedido);
+    }
+
+    /** Doze meses, do mais antigo até o informado. Meses sem movimentação vêm zerados. */
+    @Transactional(readOnly = true)
+    public List<ResumoMensal> resumirPorMes(int numero, YearMonth ultimo) {
+        YearMonth primeiro = ultimo.minusMonths(MESES_DO_RESUMO - 1);
+        List<MovimentacaoRepository.TotalPorTipo> totais = movimentacoes.somarPorMes(
+                numero,
+                primeiro.atDay(1).atStartOfDay(FUSO).toInstant(),
+                ultimo.plusMonths(1).atDay(1).atStartOfDay(FUSO).toInstant());
+
+        List<ResumoMensal> meses = new ArrayList<>();
+        for (YearMonth mes = primeiro; !mes.isAfter(ultimo); mes = mes.plusMonths(1)) {
+            BigDecimal entradas = BigDecimal.ZERO;
+            BigDecimal saidas = BigDecimal.ZERO;
+            for (MovimentacaoRepository.TotalPorTipo total : totais) {
+                if (!mes.equals(YearMonth.of(total.getAno(), total.getMes()))) {
+                    continue;
+                }
+                if (TipoMovimentacao.valueOf(total.getTipo()).isEntrada()) {
+                    entradas = entradas.add(total.getTotal());
+                } else {
+                    saidas = saidas.add(total.getTotal());
+                }
+            }
+            meses.add(new ResumoMensal(mes, entradas, saidas));
+        }
+        return meses;
     }
 
     @Transactional

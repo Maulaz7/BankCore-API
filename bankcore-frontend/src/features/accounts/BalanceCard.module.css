@@ -4,9 +4,8 @@
 }
 
 .balance {
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -15,11 +14,4 @@
   margin-top: var(--space-1);
   color: var(--color-text-secondary);
   font-size: var(--text-sm);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
 }

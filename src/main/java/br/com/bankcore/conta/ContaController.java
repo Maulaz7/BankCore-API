@@ -5,6 +5,7 @@ import br.com.bankcore.erro.ErroDeNegocio;
 import br.com.bankcore.limite.LimitadorDeTentativas;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.YearMonth;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -66,6 +67,14 @@ class ContaController {
         Page<Movimentacao> resultado = service.listarMovimentacoes(numero, tipo, pagina, tamanho);
         List<MovimentacaoResponse> itens = resultado.map(MovimentacaoResponse::de).getContent();
         return new PaginaResponse<>(itens, pagina, tamanho, resultado.getTotalElements());
+    }
+
+    /** Entradas e saídas dos últimos doze meses, incluindo o atual. */
+    @GetMapping("/contas/{numero}/resumo")
+    ResumoResponse resumo(@PathVariable int numero, @AuthenticationPrincipal Integer conectada) {
+        exigirPropria(numero, conectada);
+        List<ResumoMensal> meses = service.resumirPorMes(numero, YearMonth.now(ContaService.FUSO));
+        return new ResumoResponse(meses.stream().map(MesResponse::de).toList());
     }
 
     @PostMapping("/contas/{numero}/depositos")
@@ -135,6 +144,19 @@ class ContaController {
         static MovimentacaoResponse de(Movimentacao m) {
             return new MovimentacaoResponse(
                     m.getId().toString(), m.getTipo(), m.getDescricao(), Dinheiro.escrever(m.getValor()), m.getData());
+        }
+    }
+
+    record ResumoResponse(List<MesResponse> meses) {
+    }
+
+    /** O mês segue o formato "2026-12". */
+    record MesResponse(String mes, String entradas, String saidas) {
+        static MesResponse de(ResumoMensal resumo) {
+            return new MesResponse(
+                    resumo.mes().toString(),
+                    Dinheiro.escrever(resumo.entradas()),
+                    Dinheiro.escrever(resumo.saidas()));
         }
     }
 

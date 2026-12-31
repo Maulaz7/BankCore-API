@@ -14,6 +14,8 @@ import br.com.bankcore.conta.ContaBancaria;
 import br.com.bankcore.conta.ContaRepository;
 import br.com.bankcore.conta.ContaService;
 import java.math.BigDecimal;
+import java.time.YearMonth;
+import java.time.ZoneId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -183,6 +185,21 @@ class ApiTest {
                 .andExpect(jsonPath("$.total").value(2));
         mvc.perform(get("/api/contas/" + ana + "/movimentacoes?tipo=DEPOSITO").session(sessao))
                 .andExpect(jsonPath("$.total").value(1));
+    }
+
+    @Test
+    void resumeOsUltimosDozeMeses() throws Exception {
+        enviar("/api/contas/" + ana + "/saques", "{\"valor\":\"100.50\"}", "k").andExpect(status().isCreated());
+        String mesAtual = YearMonth.now(ZoneId.of("America/Sao_Paulo")).toString();
+
+        mvc.perform(get("/api/contas/" + ana + "/resumo").session(sessao))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.meses", hasSize(12)))
+                .andExpect(jsonPath("$.meses[0].entradas").value("0.00"))
+                .andExpect(jsonPath("$.meses[11].mes").value(mesAtual))
+                .andExpect(jsonPath("$.meses[11].entradas").value("1500.00"))
+                .andExpect(jsonPath("$.meses[11].saidas").value("100.50"));
+        mvc.perform(get("/api/contas/" + bia + "/resumo").session(sessao)).andExpect(status().isForbidden());
     }
 
     @Test

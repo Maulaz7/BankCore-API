@@ -1,14 +1,13 @@
-import type { ReactNode } from 'react'
+import { UserBadge } from './UserBadge'
 import styles from './PageHeader.module.css'
 
 type PageHeaderProps = {
   title: string
   description?: string
-  action?: ReactNode
 }
 
 /** Page heading. Also sets the browser tab title. */
-export function PageHeader({ title, description, action }: PageHeaderProps) {
+export function PageHeader({ title, description }: PageHeaderProps) {
   return (
     <div className={styles.pageHeader}>
       <title>{`${title} | BankCore`}</title>
@@ -18,7 +17,7 @@ export function PageHeader({ title, description, action }: PageHeaderProps) {
         </h1>
         {description && <p className={styles.description}>{description}</p>}
       </div>
-      {action}
+      <UserBadge />
     </div>
   )
 }

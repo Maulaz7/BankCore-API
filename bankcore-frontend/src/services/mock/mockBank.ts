@@ -1,4 +1,5 @@
 import type { Account, AccountHolder } from '@/features/accounts/types'
+import type { AccountSummary } from '@/features/dashboard/types'
 import { isCredit } from '@/features/transactions/isCredit'
 import type { Transaction, TransactionType } from '@/features/transactions/types'
 import { centsToDecimal, decimalToCents } from '@/utils/money'
@@ -30,6 +31,20 @@ const descriptions: Record<TransactionType, string> = {
   TRANSFERENCIA_RECEBIDA: 'Transferência recebida',
 }
 
+/** Days ago, deposit and withdrawals, which add up to the deposit. */
+const olderMonths: [number, string, ...string[]][] = [
+  [345, '900.00', '520.00', '380.00'],
+  [315, '1250.00', '700.00', '550.00'],
+  [284, '1100.00', '640.00', '460.00'],
+  [254, '1650.00', '980.00', '420.00', '250.00'],
+  [223, '1400.00', '900.00', '500.00'],
+  [193, '1900.00', '760.00', '640.00', '500.00'],
+  [162, '1550.00', '1050.00', '500.00'],
+  [131, '1300.00', '850.00', '450.00'],
+  [101, '1720.00', '690.00', '610.00', '420.00'],
+  [78, '1480.00', '830.00', '650.00'],
+]
+
 /** Of the accounts that exist from the start. */
 const DEFAULT_PASSWORD = '123456'
 
@@ -42,6 +57,11 @@ export class MockBank {
     this.open(1002, 'Guilherme')
 
     // Final balances match DadosDeDesenvolvimento.java: 1500.00 and 500.00
+    // The older months cancel out
+    for (const [days, income, ...expenses] of olderMonths) {
+      this.deposit(1001, income, daysAgo(days))
+      expenses.forEach((expense, i) => this.withdraw(1001, expense, daysAgo(days - 5 - i * 6)))
+    }
     this.deposit(1001, '500.00', daysAgo(58))
     this.withdraw(1001, '100.00', daysAgo(52))
     this.withdraw(1001, '400.00', daysAgo(47))
@@ -56,8 +76,8 @@ export class MockBank {
     this.withdraw(1002, '200.00', daysAgo(9))
     this.withdraw(1001, '120.50', daysAgo(8))
     this.withdraw(1001, '150.00', daysAgo(5))
-    this.transfer(1002, 1001, '250.00', daysAgo(3))
-    this.withdraw(1001, '150.00', daysAgo(1))
+    this.transfer(1002, 1001, '250.00', hoursAgo(6))
+    this.withdraw(1001, '150.00', hoursAgo(2))
   }
 
   has(numero: number): boolean {
@@ -98,6 +118,25 @@ export class MockBank {
   history(numero: number, tipo?: string): Transaction[] {
     const { history } = this.find(numero)
     return tipo ? history.filter((item) => item.tipo === tipo) : history
+  }
+
+  /** Same rules as ContaService.resumirPorMes. */
+  summary(numero: number): AccountSummary {
+    const { history } = this.find(numero)
+    const [year, month] = monthOf(new Date()).split('-').map(Number)
+
+    const meses = Array.from({ length: 12 }, (_, i) => {
+      const mes = new Date(Date.UTC(year, month - 12 + i)).toISOString().slice(0, 7)
+      let incoming = 0
+      let outgoing = 0
+      for (const { tipo, valor, data } of history) {
+        if (monthOf(new Date(data)) !== mes) continue
+        if (isCredit(tipo)) incoming += decimalToCents(valor)
+        else outgoing += decimalToCents(valor)
+      }
+      return { mes, entradas: centsToDecimal(incoming), saidas: centsToDecimal(outgoing) }
+    })
+    return { meses }
   }
 
   deposit(numero: number, valor: unknown, date?: Date): Transaction {
@@ -184,6 +223,17 @@ function parseAmount(valor: unknown): number {
   return cents
 }
 
+function hoursAgo(hours: number): Date {
+  return new Date(Date.now() - hours * 60 * 60 * 1000)
+}
+
 function daysAgo(days: number): Date {
-  return new Date(Date.now() - days * 24 * 60 * 60 * 1000)
+  return hoursAgo(days * 24)
+}
+
+const saoPauloDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' })
+
+/** "2026-12", in the time zone the API uses to split the months. */
+function monthOf(date: Date): string {
+  return saoPauloDate.format(date).slice(0, 7)
 }

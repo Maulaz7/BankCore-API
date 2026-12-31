@@ -31,11 +31,11 @@
 }
 
 .active {
-  background: var(--color-surface);
-  color: var(--color-text);
-
-  .icon {
-    color: var(--color-accent-text);
+  &,
+  &:hover {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: var(--weight-semibold);
   }
 }
 

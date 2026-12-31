@@ -44,7 +44,8 @@
   composes: label from '../../components/layout/MainNav.module.css';
 }
 
-@container sidebar (max-width: 8rem) {
+/* Beside the Sidebar, the page heading already shows who is signed in */
+@container sidebar (min-width: 0) {
   .user {
     display: none;
   }

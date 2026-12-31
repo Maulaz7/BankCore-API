@@ -1,4 +1,84 @@
-.sections {
+.page {
+  container: dashboard / inline-size;
+}
+
+.grid,
+.totals {
   display: grid;
   gap: var(--space-5);
+}
+
+/* Without this, the chart would stretch the column instead of scrolling */
+.grid > *,
+.totals > * {
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@container dashboard (max-width: 29.99rem) {
+  .actions > * {
+    flex: 1 1 auto;
+  }
+}
+
+@container dashboard (min-width: 30rem) {
+  .totals {
+    grid-template-columns: repeat(2, 1fr);
+
+    & > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@container dashboard (min-width: 52rem) {
+  .totals {
+    grid-template-columns: repeat(3, 1fr);
+
+    & > :first-child {
+      grid-column: auto;
+    }
+  }
+}
+
+/* The latest transactions move beside the chart... */
+@container dashboard (min-width: 58rem) {
+  .grid {
+    grid-template:
+      'totals totals' auto
+      'actions actions' auto
+      'chart recent' auto / 1fr 23rem;
+    align-items: start;
+  }
+
+  .totals {
+    grid-area: totals;
+  }
+
+  .actions {
+    grid-area: actions;
+  }
+
+  .chart {
+    grid-area: chart;
+  }
+
+  .recent {
+    grid-area: recent;
+  }
+}
+
+/* ...and then take the full height */
+@container dashboard (min-width: 77rem) {
+  .grid {
+    grid-template:
+      'totals recent' auto
+      'actions recent' auto
+      'chart recent' 1fr / 1fr 23rem;
+  }
 }

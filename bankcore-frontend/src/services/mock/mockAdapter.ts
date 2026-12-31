@@ -116,6 +116,9 @@ function handle(bank: MockBank, session: MockSession, config: InternalAxiosReque
       return { status: 200, body: { itens, pagina, tamanho, total: all.length } }
     }
 
+    match = /^GET \/contas\/(\d+)\/resumo$/.exec(route)
+    if (match) return { status: 200, body: bank.summary(own(Number(match[1]))) }
+
     match = /^POST \/contas\/(\d+)\/depositos$/.exec(route)
     if (match) return { status: 201, body: bank.deposit(own(Number(match[1])), body.valor) }
 

@@ -3,13 +3,15 @@
   position: sticky;
   display: flex;
   flex-direction: column;
-  top: 0;
+  top: var(--space-4);
   flex-shrink: 0;
   width: 16rem;
-  height: 100dvh;
+  height: calc(100dvh - 2 * var(--space-4));
+  margin: var(--space-4) 0 var(--space-4) var(--space-4);
   padding: var(--space-5) var(--space-3);
   overflow-y: auto;
-  border-right: 1px solid var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
   background: var(--color-sidebar);
 
   @media (max-width: 1023px) {

@@ -2,10 +2,12 @@ import { isCancel } from 'axios'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { getAccount, getAccountHolder } from '@/features/accounts/accountService'
 import { createSession } from '@/features/auth/sessionService'
+import { getSummary } from '@/features/dashboard/summaryService'
 import { deposit, listTransactions, withdraw } from '@/features/transactions/transactionService'
 import { transfer } from '@/features/transfers/transferService'
 import { api } from '@/services/api'
 import { ApiError } from '@/services/apiError'
+import { decimalToCents } from '@/utils/money'
 import { createMockAdapter } from './mockAdapter'
 
 const signInAs = (numero: number) => createSession({ numero, senha: '123456' })
@@ -68,12 +70,26 @@ describe('services against the mock API', () => {
 
   it('paginates and filters the statement', async () => {
     const page = await listTransactions(1001, { pagina: 1, tamanho: 3 })
-    expect(page).toMatchObject({ pagina: 1, tamanho: 3, total: 14 })
+    expect(page).toMatchObject({ pagina: 1, tamanho: 3, total: 47 })
     expect(page.itens).toHaveLength(3)
 
     const withdrawals = await listTransactions(1001, { tipo: 'SAQUE' })
     expect(withdrawals.itens.every(({ tipo }) => tipo === 'SAQUE')).toBe(true)
-    expect(withdrawals.total).toBe(8)
+    expect(withdrawals.total).toBe(31)
+  })
+
+  it('adds up each of the last twelve months', async () => {
+    const before = (await getSummary(1001)).meses
+    expect(before).toHaveLength(12)
+    expect(before.map(({ mes }) => mes)).toEqual(before.map(({ mes }) => mes).toSorted())
+
+    await deposit(1001, '10.00', 'a')
+    await withdraw(1001, '0.50', 'b')
+    const after = (await getSummary(1001)).meses
+    const added = (field: 'entradas' | 'saidas') =>
+      decimalToCents(after[11][field]) - decimalToCents(before[11][field])
+    expect([added('entradas'), added('saidas')]).toEqual([1000, 50])
+    expect(after.slice(0, 11)).toEqual(before.slice(0, 11))
   })
 
   it('keeps cancellations distinct from failures', async () => {

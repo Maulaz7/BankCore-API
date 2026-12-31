@@ -1,18 +1,25 @@
 package br.com.bankcore.conta;
 
 public enum TipoMovimentacao {
-    DEPOSITO("Depósito"),
-    SAQUE("Saque"),
-    TRANSFERENCIA_ENVIADA("Transferência enviada"),
-    TRANSFERENCIA_RECEBIDA("Transferência recebida");
+    DEPOSITO("Depósito", true),
+    SAQUE("Saque", false),
+    TRANSFERENCIA_ENVIADA("Transferência enviada", false),
+    TRANSFERENCIA_RECEBIDA("Transferência recebida", true);
 
     private final String descricao;
+    private final boolean entrada;
 
-    TipoMovimentacao(String descricao) {
+    TipoMovimentacao(String descricao, boolean entrada) {
         this.descricao = descricao;
+        this.entrada = entrada;
     }
 
     public String getDescricao() {
         return descricao;
+    }
+
+    /** Se aumenta o saldo da conta. */
+    public boolean isEntrada() {
+        return entrada;
     }
 }

@@ -2,7 +2,7 @@
 
 Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
 
-**Situação:** etapas 0 a 12 concluídas; falta conferir com um leitor de tela real. O código está na branch `master` de [Maulaz7/BankCore-API](https://github.com/Maulaz7/BankCore-API), repositório público, e a demonstração em https://maulaz7.github.io/BankCore-API/.
+**Situação:** etapas 0 a 13 concluídas; faltam o cartão de crédito (14), a bolsa de valores (15) e conferir com um leitor de tela real. O código está na branch `master` de [Maulaz7/BankCore-API](https://github.com/Maulaz7/BankCore-API), repositório público, e a demonstração em https://maulaz7.github.io/BankCore-API/.
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -13,7 +13,7 @@ Construir uma aplicação bancária profissional, com código limpo, organizado,
 - **Backend** (raiz do repositório): API REST em Java.
 - **Frontend** (`bankcore-frontend/`): aplicação React separada, que consome a API.
 
-O que o usuário já consegue fazer: abrir uma conta, entrar com número da conta e senha, ver o saldo, depositar, sacar, transferir, consultar o extrato, trocar a senha e sair.
+O que o usuário já consegue fazer: abrir uma conta, entrar com número da conta e senha, ver o saldo e o resumo de 12 meses, depositar, sacar, transferir, consultar o extrato, trocar a senha e sair.
 
 ### Como rodar
 
@@ -31,7 +31,7 @@ O que o usuário já consegue fazer: abrir uma conta, entrar com número da cont
 
 ## 2. Identidade visual
 
-Digital Bank / Institutional Banking: dark mode, azul-marinho predominante, sidebar fixa, cards azul-escuros e detalhes em azul-claro. Aparência moderna, minimalista, profissional e responsiva.
+Digital Bank / Institutional Banking: dark mode, azul-marinho predominante, sidebar solta e fixa na tela, cards azul-escuros, cantos arredondados e detalhes em azul-claro. O layout segue uma imagem de referência do usuário, mantendo estas cores. Aparência moderna, minimalista, profissional e responsiva.
 
 | Papel | Cor | Token |
 | --- | --- | --- |
@@ -44,6 +44,8 @@ Digital Bank / Institutional Banking: dark mode, azul-marinho predominante, side
 Os demais tokens (bordas, status, tipografia, espaçamento, raios) derivam dessa paleta e ficam em `src/styles/tokens.css`. Componentes usam tokens, nunca cores fixas.
 
 - **Contraste:** texto claro sobre o Accent não passa em AA (3,03:1). Botões preenchidos usam texto azul-marinho, `--color-on-accent` (5,30:1).
+- **Item ativo do menu:** preenchido com o Accent e texto `--color-on-accent`.
+- **Gráfico:** entradas em `--color-accent`, saídas em `--color-text`.
 - **Sidebar:** completa a partir de 1024 px; só ícones entre 640 e 1023 px; até 639 px dá lugar ao Header com menu móvel.
 
 ## 3. Tecnologias
@@ -70,7 +72,7 @@ bankcore-frontend/
     ├── features/
     │   ├── auth/         # login, abertura de conta, senha, sessão, proteção de rotas
     │   ├── accounts/     # conta e saldo
-    │   ├── dashboard/    # página inicial
+    │   ├── dashboard/    # página inicial, totais do mês e gráfico
     │   ├── transactions/ # extrato, depósito e saque
     │   └── transfers/    # transferência com confirmação
     ├── services/         # Axios, erros, idempotência e mock/
@@ -109,6 +111,7 @@ src/main/resources/
 | `GET /api/contas/{numero}` | conta e saldo |
 | `GET /api/contas/{numero}/titular` | nome do destinatário |
 | `GET /api/contas/{numero}/movimentacoes?pagina&tamanho&tipo` | extrato: `{itens, pagina, tamanho, total}`, página a partir de 0 |
+| `GET /api/contas/{numero}/resumo` | últimos 12 meses, do mais antigo ao atual: `{meses: [{mes: "2026-12", entradas, saidas}]}` |
 | `POST /api/contas/{numero}/depositos` | `{valor}` |
 | `POST /api/contas/{numero}/saques` | `{valor}` |
 | `POST /api/transferencias` | `{contaOrigem, contaDestino, valor}` |
@@ -138,11 +141,13 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 | 10. Cadastro e senha | abertura de conta com número sorteado; troca de senha que encerra as outras sessões |
 | 11. Apresentação | `README.md` na raiz, com capturas em `docs/imagens/`; refaça-as se o visual mudar |
 | 12. Demonstração | interface com dados simulados no GitHub Pages, publicada a cada envio para `master` depois que os testes passam |
+| 13. Novo layout | sidebar solta, titular no topo, totais do mês com variação, gráfico de 12 meses e consulta `resumo` na API |
 
 **Última verificação (31/12/2026):**
 
-- Frontend: 75 de 75 testes, lint e checagem de tipos sem erros.
-- Backend: 61 de 61 testes no Java 21: 44 no PostgreSQL 18.7, incluindo operações simultâneas, 1 no H2 e 16 sem banco.
+- Frontend: 88 de 88 testes, lint e checagem de tipos sem erros.
+- Backend: 64 de 64 testes no Java 21: 46 no PostgreSQL 18.7, incluindo operações simultâneas, 2 no H2 e 16 sem banco.
+- Etapa 13: Edge, Firefox e WebKit, de 320 a 1600 px com os mocks (nenhuma violação no axe-core) e em 1366 px com a API real no H2.
 - Modo de produção com PostgreSQL local e usuário sem privilégios: migração, operações, reinício após encerramento forçado e recuperação depois de queda do banco.
 - `npm audit`: nenhuma vulnerabilidade conhecida.
 - GitHub Actions (Linux): testes do backend e do frontend, lint e build passaram. Rodam a cada envio para `master` e em pull requests (`.github/workflows/testes.yml`).
@@ -156,9 +161,20 @@ Depósito, saque e transferência levam o cabeçalho `Idempotency-Key`. Erros se
 
 ## 6. Etapa atual
 
-A etapa 12, Demonstração, está concluída. Escolha a próxima etapa entre as pendências abaixo.
+A etapa 13, Novo layout, está concluída. A próxima é a 14.
 
 ## 7. Próximas tarefas
+
+**Etapa 14, Cartão de crédito** (API, banco, testes e mocks)
+
+- [ ] Pedir o cartão, ver limite e fatura, mostrar ou ocultar os dados, bloquear e desbloquear.
+- [ ] Compra simulada e pagamento da fatura com o saldo. O cartão fica na coluna direita do dashboard, acima das movimentações.
+
+**Etapa 15, Bolsa de valores**
+
+- [ ] Página com lista de ações, variação do dia, gráfico e favoritas; resumo no dashboard. Só acompanhamento, sem compra e venda.
+- [ ] Cotações simuladas, de empresas fictícias, com aviso na tela: um serviço real exigiria uma chave, exposta na demonstração.
+- [ ] Refazer as capturas de `docs/imagens/`, que ainda mostram o layout anterior.
 
 **Etapa 8, Qualidade**
 
@@ -203,6 +219,12 @@ A etapa 12, Demonstração, está concluída. Escolha a próxima etapa entre as 
 - Os testes de integração usam o mesmo banco da produção. O `embedded-postgres` baixa o PostgreSQL pelo Maven na primeira execução e o encerra no fim; nada é instalado. A versão fica em `postgres-de-teste.version`, no `pom.xml`: mantenha igual à de produção.
 - O desenvolvimento continua no H2, que não exige instalação. Por isso, cada migração precisa funcionar nos dois bancos; `PerfilDeDesenvolvimentoTest` confere o H2.
 - Exemplo de `BANKCORE_DB_URL`: `jdbc:postgresql://servidor:5432/bankcore`. O usuário só precisa ser dono do banco.
+
+**Resumo mensal**
+
+- Os meses começam no horário de Brasília (`ContaService.FUSO`), seja qual for o fuso do servidor ou do navegador. O SQL de `somarPorMes` funciona no PostgreSQL e no H2.
+- O gráfico é SVG próprio (`features/dashboard/MonthlyChart.tsx`), sem biblioteca. A curva nunca passa dos valores que une (`curve.ts`). Cada mês é um botão, que informa os valores a leitores de tela.
+- O dashboard usa container queries: a disposição depende da largura da página, não da janela.
 
 **Segurança**
 

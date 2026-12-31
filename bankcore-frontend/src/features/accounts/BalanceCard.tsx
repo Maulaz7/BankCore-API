@@ -1,5 +1,4 @@
-import { Eye, EyeOff } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Eye, EyeOff, Wallet } from 'lucide-react'
 import { Card } from '@/components/ui/Card/Card'
 import { ErrorState } from '@/components/ui/ErrorState/ErrorState'
 import { IconButton } from '@/components/ui/IconButton/IconButton'
@@ -11,16 +10,15 @@ import { useBalanceHidden } from './useBalanceHidden'
 
 type BalanceCardProps = {
   account: ReturnType<typeof useAccount>
-  /** Shortcuts shown below the balance. */
-  actions?: ReactNode
 }
 
-export function BalanceCard({ account, actions }: BalanceCardProps) {
+export function BalanceCard({ account }: BalanceCardProps) {
   const [isHidden, setIsHidden] = useBalanceHidden()
 
   return (
     <Card
       title="Saldo disponível"
+      icon={Wallet}
       action={
         <IconButton
           icon={isHidden ? Eye : EyeOff}
@@ -32,8 +30,8 @@ export function BalanceCard({ account, actions }: BalanceCardProps) {
       {account.status === 'loading' && (
         <div role="status" className={styles.loading}>
           <span className="visually-hidden">Carregando saldo</span>
-          <Skeleton width="14rem" height="2.8125rem" />
-          <Skeleton width="10rem" height="1.3125rem" />
+          <Skeleton width="10rem" height="2.1875rem" />
+          <Skeleton width="6rem" height="1.3125rem" />
         </div>
       )}
 
@@ -57,13 +55,9 @@ export function BalanceCard({ account, actions }: BalanceCardProps) {
               formatCurrency(account.data.saldo)
             )}
           </p>
-          <p className={styles.owner}>
-            {account.data.titular} · Conta {account.data.numero}
-          </p>
+          <p className={styles.owner}>Conta {account.data.numero}</p>
         </>
       )}
-
-      {actions && <div className={styles.actions}>{actions}</div>}
     </Card>
   )
 }

@@ -11,19 +11,19 @@ beforeEach(() => {
 })
 
 it('changes page through the URL', async () => {
-  const { router } = renderPage(<StatementPage />)
+  const { router } = renderPage(<StatementPage />, '/?pagina=4')
   expect(await screen.findAllByRole('listitem')).toHaveLength(10)
 
   await userEvent.click(screen.getByRole('button', { name: 'Próxima página' }))
-  await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(4))
-  expect(screen.getByText('Página 2 de 2')).toBeInTheDocument()
-  expect(router.state.location.search).toBe('?pagina=2')
+  await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(7))
+  expect(screen.getByText('Página 5 de 5')).toBeInTheDocument()
+  expect(router.state.location.search).toBe('?pagina=5')
 
   // Last page: the button stops working but keeps keyboard focus
   const next = screen.getByRole('button', { name: 'Próxima página' })
   expect(next).toHaveFocus()
   await userEvent.click(next)
-  expect(router.state.location.search).toBe('?pagina=2')
+  expect(router.state.location.search).toBe('?pagina=5')
 })
 
 it('filters by type and returns to the first page', async () => {
@@ -37,6 +37,6 @@ it('filters by type and returns to the first page', async () => {
 
 it('tolerates invalid parameters and pages past the end', async () => {
   const { router } = renderPage(<StatementPage />, '/?tipo=toString&pagina=99')
-  expect(await screen.findAllByRole('listitem')).toHaveLength(4)
-  expect(router.state.location.search).toBe('?pagina=2')
+  expect(await screen.findAllByRole('listitem')).toHaveLength(7)
+  expect(router.state.location.search).toBe('?pagina=5')
 })

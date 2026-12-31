@@ -1,0 +1,41 @@
+.badge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+
+  /* The mobile menu shows the same details */
+  @media (max-width: 639px) {
+    display: none;
+  }
+}
+
+.text {
+  min-width: 0;
+  max-width: 14rem;
+  text-align: right;
+}
+
+.name {
+  overflow: hidden;
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.initials {
+  display: grid;
+  flex-shrink: 0;
+  place-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-semibold);
+}

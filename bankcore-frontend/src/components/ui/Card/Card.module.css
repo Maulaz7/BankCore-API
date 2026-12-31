@@ -2,7 +2,7 @@
   min-width: 0;
   padding: var(--space-5);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
 
   @media (max-width: 480px) {
@@ -20,5 +20,18 @@
 }
 
 .title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   font-size: var(--text-md);
+}
+
+/* Keeps the header as tall as the title, with or without a control beside it */
+.action {
+  margin-block: calc(-1 * var(--space-3));
+}
+
+.icon {
+  flex-shrink: 0;
+  color: var(--color-accent-text);
 }
