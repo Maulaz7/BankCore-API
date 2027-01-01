@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -36,14 +37,16 @@ public class ContaService {
     private final OperacaoRepository operacoes;
     private final PasswordEncoder senhas;
     private final EntityManager entidades;
+    private final ApplicationEventPublisher eventos;
 
     ContaService(ContaRepository contas, MovimentacaoRepository movimentacoes, OperacaoRepository operacoes,
-            PasswordEncoder senhas, EntityManager entidades) {
+            PasswordEncoder senhas, EntityManager entidades, ApplicationEventPublisher eventos) {
         this.contas = contas;
         this.movimentacoes = movimentacoes;
         this.operacoes = operacoes;
         this.senhas = senhas;
         this.entidades = entidades;
+        this.eventos = eventos;
     }
 
     /** Abre uma conta sem saldo, com um número novo. */
@@ -60,6 +63,9 @@ public class ContaService {
         ContaBancaria conta = new ContaBancaria(nome, numero, senhas.encode(senha));
         // Não use save: se outra requisição criar o mesmo número, ele sobrescreveria a conta dela
         entidades.persist(conta);
+        // Os ouvintes já podem gravar dados ligados à conta
+        entidades.flush();
+        eventos.publishEvent(new ContaAberta(numero));
         return conta;
     }
 

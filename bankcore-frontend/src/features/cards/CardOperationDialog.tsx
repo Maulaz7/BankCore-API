@@ -8,6 +8,7 @@ import { Modal } from '@/components/ui/Modal/Modal'
 import { useToast } from '@/components/ui/Toast/toastContext'
 import { useOperation } from '@/hooks/useOperation'
 import type { ApiError } from '@/services/apiError'
+import { formatMiles } from '@/utils/miles'
 import { centsToDecimal, decimalToCents, formatCurrency } from '@/utils/money'
 import styles from './CardOperationDialog.module.css'
 import { payBill, purchase } from './cardService'
@@ -43,8 +44,9 @@ export function PurchaseDialog({ accountNumber, card, onClose, onSuccess }: Dial
     if (invalid.amount) return amountRef.current?.focus()
 
     const request = { estabelecimento: store.trim(), valor: centsToDecimal(cents) }
-    void operation.submit(request, ({ descricao, valor }) => {
-      toast.success(`Compra de ${formatCurrency(valor)} em ${descricao} realizada.`)
+    void operation.submit(request, ({ descricao, valor, milhas }) => {
+      const reward = milhas > 0 ? ` Você ganhou ${formatMiles(milhas)}.` : ''
+      toast.success(`Compra de ${formatCurrency(valor)} em ${descricao} realizada.${reward}`)
       onSuccess()
       onClose()
     })
@@ -54,6 +56,7 @@ export function PurchaseDialog({ accountNumber, card, onClose, onSuccess }: Dial
     <Modal title="Simular compra" busy={operation.isSubmitting} onClose={onClose}>
       <form noValidate onSubmit={handleSubmit} className={styles.form}>
         <OperationError error={operation.error} />
+        <p className={styles.note}>Suas compras rendem milhas no BankCore Travel.</p>
         <FormField label="Estabelecimento" error={errors.store}>
           <Input
             ref={storeRef}

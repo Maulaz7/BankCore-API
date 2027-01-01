@@ -6,6 +6,7 @@ import br.com.bankcore.conta.MovimentacaoResponse;
 import br.com.bankcore.conta.PaginaResponse;
 import br.com.bankcore.erro.CodigoErro;
 import br.com.bankcore.erro.ErroDeNegocio;
+import br.com.bankcore.milhas.MilhasService;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import org.springframework.http.HttpStatus;
@@ -83,14 +84,14 @@ class CartaoController {
 
     @PostMapping("/compras")
     @ResponseStatus(HttpStatus.CREATED)
-    LancamentoResponse comprar(
+    CompraResponse comprar(
             @PathVariable int numero,
             @RequestBody CompraRequest pedido,
             @RequestHeader(CHAVE) String chave,
             @AuthenticationPrincipal Integer conectada) {
         AcessoAConta.exigirPropria(numero, conectada);
         AcessoAConta.validarChave(chave);
-        return LancamentoResponse.de(
+        return CompraResponse.de(
                 service.comprar(numero, pedido.estabelecimento(), Dinheiro.ler(pedido.valor()), chave));
     }
 
@@ -132,6 +133,14 @@ class CartaoController {
                     Dinheiro.escrever(cartao.getFatura()),
                     Dinheiro.escrever(cartao.getDisponivel()),
                     cartao.isBloqueado());
+        }
+    }
+
+    record CompraResponse(
+            String id, TipoLancamento tipo, String descricao, String valor, Instant data, int milhas) {
+        static CompraResponse de(Lancamento l) {
+            return new CompraResponse(l.getId().toString(), l.getTipo(), l.getDescricao(),
+                    Dinheiro.escrever(l.getValor()), l.getData(), MilhasService.rendimento(l.getValor()));
         }
     }
 

@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, MapPinOff, Plane } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/Button/Button'
@@ -11,6 +11,8 @@ import { Skeleton } from '@/components/ui/Skeleton/Skeleton'
 import { useToast } from '@/components/ui/Toast/toastContext'
 import { paths } from '@/config/paths'
 import { useCurrentAccountNumber } from '@/features/auth/useCurrentAccountNumber'
+import { useOperation } from '@/hooks/useOperation'
+import { latestData } from '@/hooks/useQuery'
 import { formatMiles } from '@/utils/miles'
 import { DemoDataNotice } from './DemoDataNotice'
 import { PackageFacts } from './PackageFacts'
@@ -18,8 +20,9 @@ import styles from './PackagePage.module.css'
 import { PackagePhoto } from './PackagePhoto'
 import { RedeemDialog } from './RedeemDialog'
 import { findPackage } from './travelData'
+import { redeemPackage } from './travelService'
 import type { TravelPackage } from './types'
-import { useMilesSummary } from './useTravel'
+import { useCatalog } from './useTravel'
 
 export function PackagePage() {
   const travelPackage = findPackage(useParams().slug)
@@ -81,49 +84,70 @@ export function PackagePage() {
 
 function RedeemCard({ travelPackage }: { travelPackage: TravelPackage }) {
   const accountNumber = useCurrentAccountNumber()
-  const summary = useMilesSummary(accountNumber, 0)
+  const catalog = useCatalog(accountNumber)
   const navigate = useNavigate()
   const toast = useToast()
   const [isConfirming, setIsConfirming] = useState(false)
+  const isDone = useRef(false)
+  // Lives here, not in the dialog: closing it after an unknown outcome must not lose the key
+  const operation = useOperation((pacote: string, key) => redeemPackage(accountNumber, pacote, key))
 
-  const { city, miles } = travelPackage
-  const balance = summary.status === 'success' ? summary.data.balance : undefined
-  const missing = balance === undefined ? 0 : miles - balance
+  const { slug, city } = travelPackage
+  const data = latestData(catalog)
+  const price = data?.prices[slug]
+  const missing = data && price !== undefined ? price - data.balance : 0
+
+  const handleConfirm = () => {
+    // The dialog stays open for a moment after the redemption: a double click must not repeat it
+    if (isDone.current) return
+    void operation.submit(slug, () => {
+      isDone.current = true
+      toast.success(`Resgate de ${city} registrado.`)
+      navigate(paths.rewards)
+    })
+  }
+
+  const handleClose = () => {
+    setIsConfirming(false)
+    // Refused: the balance on screen is out of date
+    if (operation.error && !operation.error.outcomeUnknown) {
+      operation.clearError()
+      catalog.reload()
+    }
+  }
 
   return (
     <Card title="Resgate com milhas">
       <div className={styles.stack}>
-        <p className={styles.miles}>{formatMiles(miles)}</p>
-        <PackageFacts travelPackage={travelPackage} />
-        {summary.status === 'error' ? (
+        {catalog.status === 'error' ? (
           <ErrorState
-            title="Não foi possível carregar seu saldo"
-            description={summary.error.message}
-            onRetry={summary.reload}
+            title="Não foi possível carregar o preço"
+            description={catalog.error.message}
+            onRetry={catalog.reload}
           />
+        ) : data && price !== undefined ? (
+          <p className={styles.miles}>{formatMiles(price)}</p>
         ) : (
-          <div className={styles.balance}>
-            {balance === undefined ? (
-              <div role="status">
-                <span className="visually-hidden">Carregando saldo de milhas</span>
-                <Skeleton width="12rem" height="1.5rem" />
-              </div>
-            ) : (
-              <p>
-                Seu saldo: <strong>{formatMiles(balance)}</strong>
-              </p>
-            )}
-            {missing > 0 && (
-              <p id="milhas-faltantes" className={styles.missing}>
-                Faltam {formatMiles(missing)} para este destino.
-              </p>
-            )}
+          <div role="status">
+            <span className="visually-hidden">Carregando preço e saldo de milhas</span>
+            <Skeleton width="12rem" height="2.1875rem" />
           </div>
         )}
+        <PackageFacts travelPackage={travelPackage} />
+        <div className={styles.balance}>
+          <p>
+            Seu saldo: <strong>{data ? formatMiles(data.balance) : '...'}</strong>
+          </p>
+          {missing > 0 && (
+            <p id="milhas-faltantes" className={styles.missing}>
+              Faltam {formatMiles(missing)} para este destino.
+            </p>
+          )}
+        </div>
         <Button
           icon={Plane}
           fullWidth
-          aria-disabled={balance === undefined || missing > 0}
+          aria-disabled={catalog.status !== 'success' || price === undefined || missing > 0}
           aria-describedby={missing > 0 ? 'milhas-faltantes' : undefined}
           onClick={() => setIsConfirming(true)}
         >
@@ -131,15 +155,15 @@ function RedeemCard({ travelPackage }: { travelPackage: TravelPackage }) {
         </Button>
         <DemoDataNotice />
       </div>
-      {isConfirming && balance !== undefined && (
+      {isConfirming && data && price !== undefined && (
         <RedeemDialog
           travelPackage={travelPackage}
-          balance={balance}
-          onClose={() => setIsConfirming(false)}
-          onSuccess={() => {
-            toast.success(`Resgate de ${city} registrado. Saldo: ${formatMiles(balance - miles)}.`)
-            navigate(paths.rewards)
-          }}
+          price={price}
+          balance={data.balance}
+          isSubmitting={operation.isSubmitting}
+          error={operation.error}
+          onConfirm={handleConfirm}
+          onClose={handleClose}
         />
       )}
     </Card>

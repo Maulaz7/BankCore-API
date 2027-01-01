@@ -4,6 +4,7 @@ import br.com.bankcore.conta.ContaService;
 import br.com.bankcore.conta.Movimentacao;
 import br.com.bankcore.erro.CodigoErro;
 import br.com.bankcore.erro.ErroDeNegocio;
+import br.com.bankcore.milhas.MilhasService;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.LocalDate;
@@ -28,11 +29,14 @@ public class CartaoService {
     private final CartaoRepository cartoes;
     private final LancamentoRepository lancamentos;
     private final ContaService contas;
+    private final MilhasService milhas;
 
-    CartaoService(CartaoRepository cartoes, LancamentoRepository lancamentos, ContaService contas) {
+    CartaoService(CartaoRepository cartoes, LancamentoRepository lancamentos, ContaService contas,
+            MilhasService milhas) {
         this.cartoes = cartoes;
         this.lancamentos = lancamentos;
         this.contas = contas;
+        this.milhas = milhas;
     }
 
     @Transactional(readOnly = true)
@@ -59,6 +63,7 @@ public class CartaoService {
         return cartao;
     }
 
+    /** Também acumula milhas, na mesma transação. */
     @Transactional
     public Lancamento comprar(int conta, String estabelecimento, BigDecimal valor, String chave) {
         String nome = Estabelecimento.ler(estabelecimento);
@@ -75,6 +80,7 @@ public class CartaoService {
         }
 
         cartao.comprar(valor);
+        milhas.acumular(conta, nome, valor);
         return lancamentos.save(new Lancamento(conta, TipoLancamento.COMPRA, nome, valor, chave, assinatura));
     }
 

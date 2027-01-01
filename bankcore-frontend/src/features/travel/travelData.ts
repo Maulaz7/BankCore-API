@@ -1,8 +1,8 @@
-import type { MilesEntry, TravelPackage } from './types'
+import type { TravelPackage } from './types'
 
 /*
- * Demonstration data. The cities are real; packages, airlines, prices and miles
- * are made up. Photo credits are also listed in CREDITOS.md.
+ * Demonstration data. The cities are real; packages and airlines are made up.
+ * The API sets the prices. Photo credits are also listed in CREDITOS.md.
  */
 
 const CC0 = {
@@ -23,7 +23,6 @@ export const travelPackages: TravelPackage[] = [
     slug: 'paris',
     city: 'Paris',
     country: 'França',
-    miles: 78_000,
     airline: 'Rotalume Linhas Aéreas',
     nights: 6,
     hotelStars: 4,
@@ -43,7 +42,6 @@ export const travelPackages: TravelPackage[] = [
     slug: 'santorini',
     city: 'Santorini',
     country: 'Grécia',
-    miles: 92_000,
     airline: 'Brisalta Linhas Aéreas',
     nights: 5,
     hotelStars: 5,
@@ -63,7 +61,6 @@ export const travelPackages: TravelPackage[] = [
     slug: 'nova-york',
     city: 'Nova York',
     country: 'Estados Unidos',
-    miles: 64_000,
     airline: 'Ventalto Linhas Aéreas',
     nights: 5,
     hotelStars: 4,
@@ -83,7 +80,6 @@ export const travelPackages: TravelPackage[] = [
     slug: 'maldivas',
     city: 'Maldivas',
     country: 'Oceano Índico',
-    miles: 145_000,
     airline: 'Brisalta Linhas Aéreas',
     nights: 7,
     hotelStars: 5,
@@ -103,7 +99,6 @@ export const travelPackages: TravelPackage[] = [
     slug: 'roma',
     city: 'Roma',
     country: 'Itália',
-    miles: 70_000,
     airline: 'Rotalume Linhas Aéreas',
     nights: 5,
     hotelStars: 4,
@@ -122,7 +117,6 @@ export const travelPackages: TravelPackage[] = [
     slug: 'dubai',
     city: 'Dubai',
     country: 'Emirados Árabes Unidos',
-    miles: 110_000,
     airline: 'Nuvária Linhas Aéreas',
     nights: 6,
     hotelStars: 5,
@@ -141,7 +135,6 @@ export const travelPackages: TravelPackage[] = [
     slug: 'toquio',
     city: 'Tóquio',
     country: 'Japão',
-    miles: 128_000,
     airline: 'Nuvária Linhas Aéreas',
     nights: 8,
     hotelStars: 4,
@@ -160,7 +153,6 @@ export const travelPackages: TravelPackage[] = [
     slug: 'londres',
     city: 'Londres',
     country: 'Inglaterra',
-    miles: 72_000,
     airline: 'Ventalto Linhas Aéreas',
     nights: 5,
     hotelStars: 4,
@@ -181,34 +173,3 @@ export const travelPackages: TravelPackage[] = [
 export function findPackage(slug?: string): TravelPackage | undefined {
   return travelPackages.find((item) => item.slug === slug)
 }
-
-type DemoEntry = Omit<MilesEntry, 'id' | 'date'> & { daysAgo: number }
-
-/** Newest first. Leaves a balance that reaches some packages, but not all of them. */
-export const demoEntries: DemoEntry[] = [
-  { daysAgo: 18, description: 'Acúmulo mensal', miles: 8_600 },
-  { daysAgo: 48, description: 'Acúmulo mensal', miles: 9_400 },
-  {
-    daysAgo: 62,
-    description: 'Resgate: Roma, Itália',
-    miles: 70_000,
-    reward: { slug: 'roma', code: 'DEMO-7A1C0E' },
-  },
-  { daysAgo: 78, description: 'Acúmulo mensal', miles: 10_500 },
-  { daysAgo: 101, description: 'Acúmulo mensal', miles: 12_900 },
-  { daysAgo: 131, description: 'Acúmulo mensal', miles: 8_600 },
-  { daysAgo: 140, description: 'Bônus de aniversário', miles: 10_000 },
-  { daysAgo: 162, description: 'Acúmulo mensal', miles: 12_100 },
-  { daysAgo: 193, description: 'Acúmulo mensal', miles: 9_800 },
-  { daysAgo: 223, description: 'Acúmulo mensal', miles: 11_300 },
-  { daysAgo: 254, description: 'Acúmulo mensal', miles: 8_700 },
-  { daysAgo: 262, description: 'Promoção de milhas em dobro', miles: 15_000 },
-  { daysAgo: 284, description: 'Acúmulo mensal', miles: 10_400 },
-  { daysAgo: 315, description: 'Acúmulo mensal', miles: 9_200 },
-  { daysAgo: 345, description: 'Bônus de boas-vindas', miles: 30_000 },
-]
-
-/** Of any other account. */
-export const welcomeEntries: DemoEntry[] = [
-  { daysAgo: 0, description: 'Bônus de boas-vindas', miles: 75_000 },
-]

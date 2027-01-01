@@ -9,7 +9,7 @@ export function DemoNotice() {
         e a senha <strong>123456</strong>, ou abra uma conta. Para transferir, use a conta{' '}
         <strong>1002</strong>.
       </p>
-      <p>Tudo fica no seu navegador e recomeça quando a página é recarregada. As milhas recomeçam ao fechar a aba.</p>
+      <p>Tudo fica no seu navegador e recomeça quando a página é recarregada.</p>
     </aside>
   )
 }

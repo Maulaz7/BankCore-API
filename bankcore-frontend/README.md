@@ -72,7 +72,7 @@ src/
 └── test/         # apoio aos testes
 ```
 
-O fluxo dos dados é página → hook → service → Axios. A exceção é `features/travel`: a API não tem milhas, então o service usa o `sessionStorage`.
+O fluxo dos dados é página → hook → service → Axios.
 
 ## Ao alterar o código
 

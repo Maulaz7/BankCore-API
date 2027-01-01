@@ -12,8 +12,8 @@ Banco digital completo, com API em Java e Spring Boot e aplicação web em React
 
 ## O que há de interessante no código
 
-**O saldo continua certo sob concorrência.** Cada operação bloqueia as contas envolvidas, sempre na mesma ordem. Vinte saques simultâneos não passam do saldo, vinte compras não passam do limite do cartão, e transferências cruzadas não travam uma à outra.
-[Serviço](src/main/java/br/com/bankcore/conta/ContaService.java) · [Teste](src/test/java/br/com/bankcore/conta/ContaServiceConcorrenciaTest.java) · [Teste do cartão](src/test/java/br/com/bankcore/cartao/CartaoTest.java)
+**O saldo continua certo sob concorrência.** Cada operação bloqueia as contas envolvidas, sempre na mesma ordem. Vinte saques simultâneos não passam do saldo, vinte compras não passam do limite do cartão, vinte resgates não gastam milhas que não existem, e transferências cruzadas não travam uma à outra.
+[Serviço](src/main/java/br/com/bankcore/conta/ContaService.java) · [Teste](src/test/java/br/com/bankcore/conta/ContaServiceConcorrenciaTest.java) · [Teste do cartão](src/test/java/br/com/bankcore/cartao/CartaoTest.java) · [Teste das milhas](src/test/java/br/com/bankcore/milhas/MilhasTest.java)
 
 **Reenviar não duplica a operação.** Se a conexão cai no meio de uma transferência e o cliente tenta de novo, o frontend envia a mesma chave de idempotência, e a API devolve o resultado da primeira vez.
 [Frontend](bankcore-frontend/src/hooks/useOperation.ts) · [Teste da API](src/test/java/br/com/bankcore/ApiTest.java)
@@ -30,7 +30,7 @@ Banco digital completo, com API em Java e Spring Boot e aplicação web em React
 **Os gráficos são SVG próprio, sem biblioteca.** Dá para lê-los com o mouse, o toque, o teclado ou um leitor de tela. Os preços da bolsa se atualizam sozinhos, mas param quando ninguém usa a página, para a sessão poder expirar.
 [Gráfico de preços](bankcore-frontend/src/features/stocks/PriceChart.tsx) · [Atualização](bankcore-frontend/src/hooks/useAutoRefresh.ts)
 
-**Os testes usam o banco da produção.** A API é testada em um PostgreSQL real, que o Maven baixa e inicia sozinho. São 90 testes no backend e 126 no frontend, executados a cada envio.
+**Os testes usam o banco da produção.** A API é testada em um PostgreSQL real, que o Maven baixa e inicia sozinho. São 105 testes no backend e 124 no frontend, executados a cada envio.
 [Configuração](src/test/java/br/com/bankcore/PostgresDeTeste.java)
 
 ## Telas
@@ -119,6 +119,7 @@ flowchart LR
 │   ├── conta/     # contas, movimentações, transferências e cadastro
 │   ├── cartao/    # cartão de crédito e fatura
 │   ├── bolsa/     # cotações simuladas e favoritas
+│   ├── milhas/    # BankCore Travel: milhas, preços e resgates
 │   ├── sessao/    # login, troca de senha e saída
 │   ├── limite/    # limite de tentativas
 │   ├── erro/      # erros previstos pelo contrato da API
@@ -129,9 +130,7 @@ flowchart LR
 
 ## Limites conhecidos
 
-Por ser uma demonstração, o cliente deposita qualquer valor na própria conta, não há verificação de identidade e não é possível recuperar uma senha esquecida. A fatura do cartão não tem vencimento nem juros, e a bolsa é só para acompanhar: não há compra nem venda.
-
-O BankCore Travel existe só no frontend: as milhas ficam no navegador e recomeçam ao fechar a aba, e usar o cartão ainda não acumula milhas.
+Por ser uma demonstração, o cliente deposita qualquer valor na própria conta, não há verificação de identidade e não é possível recuperar uma senha esquecida. A fatura do cartão não tem vencimento nem juros, e a bolsa é só para acompanhar: não há compra nem venda. O resgate de milhas não faz nenhuma reserva.
 
 ## Mais detalhes
 

@@ -24,6 +24,8 @@ public enum CodigoErro {
     LIMITE_INSUFICIENTE(HttpStatus.UNPROCESSABLE_CONTENT, "Limite insuficiente."),
     PAGAMENTO_ACIMA_DA_FATURA(HttpStatus.UNPROCESSABLE_CONTENT, "O valor é maior que o da fatura."),
     ESTABELECIMENTO_INVALIDO(HttpStatus.BAD_REQUEST, "Informe o estabelecimento, com até 60 caracteres."),
+    MILHAS_INSUFICIENTES(HttpStatus.UNPROCESSABLE_CONTENT, "Milhas insuficientes para este pacote."),
+    PACOTE_NAO_ENCONTRADO(HttpStatus.NOT_FOUND, "Este pacote não existe."),
     MUITAS_TENTATIVAS(HttpStatus.TOO_MANY_REQUESTS, "Muitas tentativas. Aguarde alguns minutos e tente novamente."),
     ERRO_INTERNO(HttpStatus.INTERNAL_SERVER_ERROR, "Ocorreu um erro inesperado.");
 

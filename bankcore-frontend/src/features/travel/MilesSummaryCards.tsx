@@ -8,7 +8,7 @@ import { useCurrentSession } from '@/features/auth/sessionContext'
 import { latestData } from '@/hooks/useQuery'
 import { formatMiles } from '@/utils/miles'
 import styles from './MilesSummaryCards.module.css'
-import { travelPackages } from './travelData'
+import type { PackagePrices } from './types'
 import { useMilesSummary } from './useTravel'
 
 const periods = [
@@ -18,7 +18,7 @@ const periods = [
 ]
 
 /** Balance, and what came in and out of it. */
-export function MilesSummaryCards() {
+export function MilesSummaryCards({ prices }: { prices?: PackagePrices }) {
   const { numero, titular } = useCurrentSession()
   const [period, setPeriod] = useState('365')
   const summary = useMilesSummary(numero, Number(period))
@@ -36,8 +36,6 @@ export function MilesSummaryCards() {
     )
   }
 
-  const reachable = travelPackages.filter(({ miles }) => data && miles <= data.balance).length
-
   return (
     <div className={styles.grid}>
       <section aria-label="Saldo de milhas" className={styles.member}>
@@ -48,9 +46,9 @@ export function MilesSummaryCards() {
         <div>
           <p>Saldo de milhas</p>
           <p className={styles.balance}>
-            {data ? formatMiles(data.balance) : <Loading label="Carregando saldo de milhas" />}
+            {data ? formatMiles(data.saldo) : <Loading label="Carregando saldo de milhas" />}
           </p>
-          {data && <p>{describeReach(reachable)}</p>}
+          <p>{data && prices ? describeReach(prices, data.saldo) : <>&nbsp;</>}</p>
         </div>
         <p className={styles.holder}>
           {titular} · Conta {numero}
@@ -68,13 +66,13 @@ export function MilesSummaryCards() {
           <div>
             <dt>Milhas acumuladas</dt>
             <dd className={styles.earned}>
-              {data ? formatMiles(data.earned) : <Loading label="Carregando milhas acumuladas" />}
+              {data ? formatMiles(data.acumuladas) : <Loading label="Carregando milhas acumuladas" />}
             </dd>
           </div>
           <div>
             <dt>Milhas utilizadas</dt>
             <dd>
-              {data ? formatMiles(data.redeemed) : <Loading label="Carregando milhas utilizadas" />}
+              {data ? formatMiles(data.utilizadas) : <Loading label="Carregando milhas utilizadas" />}
             </dd>
           </div>
         </dl>
@@ -87,12 +85,14 @@ function Loading({ label }: { label: string }) {
   return (
     <>
       <span className="visually-hidden">{label}</span>
-      <Skeleton width="10rem" />
+      {/* One line of text, so nothing moves when the number arrives */}
+      <Skeleton width="10rem" height="1lh" />
     </>
   )
 }
 
-function describeReach(reachable: number): string {
+function describeReach(prices: PackagePrices, balance: number): string {
+  const reachable = Object.values(prices).filter((price) => price <= balance).length
   if (reachable === 0) return 'Continue acumulando para resgatar seu primeiro destino.'
   const destinations = reachable === 1 ? '1 destino' : `${reachable} destinos`
   return `Suficiente para ${destinations} do catálogo.`

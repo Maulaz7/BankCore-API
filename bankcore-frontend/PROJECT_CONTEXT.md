@@ -1,8 +1,8 @@
 # BankCore: contexto do projeto
 
-Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
+Referência para retomar o desenvolvimento em outra sessão. Atualizado em **01/01/2027**.
 
-**Situação:** etapas 0 a 16 concluídas; falta conferir com um leitor de tela real. O código está na branch `master` de [Maulaz7/BankCore-API](https://github.com/Maulaz7/BankCore-API), repositório público, e a demonstração em https://maulaz7.github.io/BankCore-API/.
+**Situação:** etapas 0 a 17 concluídas; falta conferir com um leitor de tela real. O código está na branch `master` de [Maulaz7/BankCore-API](https://github.com/Maulaz7/BankCore-API), repositório público, e a demonstração em https://maulaz7.github.io/BankCore-API/.
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -13,7 +13,7 @@ Construir uma aplicação bancária profissional, com código limpo, organizado,
 - **Backend** (raiz do repositório): API REST em Java.
 - **Frontend** (`bankcore-frontend/`): aplicação React separada, que consome a API.
 
-O que o usuário já consegue fazer: abrir uma conta, entrar com número da conta e senha, ver o saldo e o resumo de 12 meses, depositar, sacar, transferir, consultar o extrato, pedir e usar um cartão de crédito simulado, acompanhar ações fictícias da bolsa, trocar milhas demonstrativas por pacotes de viagem, trocar a senha e sair.
+O que o usuário já consegue fazer: abrir uma conta, entrar com número da conta e senha, ver o saldo e o resumo de 12 meses, depositar, sacar, transferir, consultar o extrato, pedir e usar um cartão de crédito simulado, acompanhar ações fictícias da bolsa, acumular milhas com o cartão e trocá-las por pacotes de viagem fictícios, trocar a senha e sair.
 
 ### Como rodar
 
@@ -77,7 +77,7 @@ bankcore-frontend/
     │   ├── stocks/       # bolsa: cotações, gráfico e favoritas
     │   ├── transactions/ # extrato, depósito e saque
     │   ├── transfers/    # transferência com confirmação
-    │   └── travel/       # BankCore Travel: milhas, destinos e resgates, só no navegador
+    │   └── travel/       # BankCore Travel: milhas, destinos e resgates
     ├── services/         # Axios, erros, idempotência e mock/
     ├── hooks/            # useQuery, useOperation, useStoredFlag
     ├── utils/            # dinheiro, datas, classes CSS
@@ -96,6 +96,7 @@ src/main/java/br/com/bankcore/
 ├── conta/       # entidades, repositórios, serviço, controllers, regras de nome e senha
 ├── cartao/      # cartão, fatura e lançamentos
 ├── bolsa/       # ações fictícias, simulador de preços e favoritas
+├── milhas/      # BankCore Travel: milhas, preços dos pacotes e resgates
 ├── sessao/      # entrar, consultar, trocar a senha e sair
 ├── limite/      # limite de tentativas
 ├── erro/        # códigos e tratamento de erros
@@ -124,13 +125,18 @@ src/main/resources/
 | `GET /api/contas/{numero}/cartao/numero` | número completo |
 | `PUT /api/contas/{numero}/cartao/bloqueio` | `{bloqueado}` |
 | `GET /api/contas/{numero}/cartao/lancamentos?pagina&tamanho` | compras e pagamentos |
-| `POST /api/contas/{numero}/cartao/compras` | `{estabelecimento, valor}` |
+| `POST /api/contas/{numero}/cartao/compras` | `{estabelecimento, valor}`; a resposta traz as `milhas` ganhas |
 | `POST /api/contas/{numero}/cartao/pagamentos` | `{valor}`; sai do saldo e aparece no extrato |
 | `GET /api/bolsa/acoes` | `{atualizadoEm, acoes: [{codigo, nome, setor, preco, variacao, favorita}]}` |
 | `GET /api/bolsa/acoes/{codigo}/historico?periodo` | 61 pontos; `DIA`, `SEMANA`, `MES` ou `ANO` |
 | `PUT`, `DELETE /api/bolsa/favoritas/{codigo}` | favoritas da conta conectada |
+| `GET /api/viagens` | `[{codigo, milhas}]`, o preço de cada pacote |
+| `GET /api/contas/{numero}/milhas?dias` | `{saldo, acumuladas, utilizadas}`; de 1 a 365 dias, 30 se omitido |
+| `GET /api/contas/{numero}/milhas/movimentacoes?pagina&tamanho` | histórico de milhas |
+| `GET /api/contas/{numero}/milhas/resgates?pagina&tamanho` | só os resgates |
+| `POST /api/contas/{numero}/milhas/resgates` | `{pacote}`; gasta só milhas |
 
-Depósito, saque, transferência, compra e pagamento levam o cabeçalho `Idempotency-Key`. Erros seguem `{codigo, mensagem}`; os códigos estão em `erro/CodigoErro.java`.
+Depósito, saque, transferência, compra, pagamento e resgate levam o cabeçalho `Idempotency-Key`. Erros seguem `{codigo, mensagem}`; os códigos estão em `erro/CodigoErro.java`.
 
 **Ao mudar o contrato, atualize a API, os services e tipos do frontend e os mocks em `src/services/mock/`.**
 
@@ -159,12 +165,13 @@ Depósito, saque, transferência, compra e pagamento levam o cabeçalho `Idempot
 | 14. Cartão de crédito | cartão, limite, fatura, bloqueio, compra simulada e pagamento com o saldo, na API e nas telas |
 | 15. Bolsa de valores | cotações simuladas, gráfico por período, favoritas e resumo no dashboard; `README.md` e capturas atualizados |
 | 16. BankCore Travel | seção Experiências na sidebar, saldo e histórico de milhas, 8 destinos, resgate com confirmação e Minhas Recompensas; backend sem mudanças |
+| 17. Milhas na API | pacote `milhas`, acúmulo com o cartão, bônus de boas-vindas, preços e resgates na API; o frontend deixou de guardar milhas |
 
-**Última verificação (31/12/2026):**
+**Última verificação (01/01/2027):**
 
-- Frontend: 126 de 126 testes, lint e checagem de tipos sem erros.
-- Backend: 90 de 90 testes no Java 21: 62 no PostgreSQL 18.7, incluindo operações simultâneas, 2 no H2 e 26 sem banco.
-- Etapas 13 a 16: Edge, Firefox e WebKit, de 320 a 1600 px com os mocks (nenhuma violação no axe-core) e em 1366 px com a API real no H2.
+- Frontend: 124 de 124 testes, lint e checagem de tipos sem erros.
+- Backend: 105 de 105 testes no Java 21: 76 no PostgreSQL 18.7, incluindo operações simultâneas, 3 no H2 e 26 sem banco.
+- Etapas 13 a 17: Edge, Firefox e WebKit, de 320 a 1600 px com os mocks (nenhuma violação no axe-core) e em 1366 px com a API real no H2.
 - Modo de produção com PostgreSQL local e usuário sem privilégios: migração, operações, reinício após encerramento forçado e recuperação depois de queda do banco.
 - `npm audit`: nenhuma vulnerabilidade conhecida.
 - GitHub Actions (Linux): testes do backend e do frontend, lint e build passaram. Rodam a cada envio para `master` e em pull requests (`.github/workflows/testes.yml`).
@@ -178,7 +185,7 @@ Depósito, saque, transferência, compra e pagamento levam o cabeçalho `Idempot
 
 ## 6. Etapa atual
 
-A etapa 16, BankCore Travel, está concluída. Escolha a próxima entre as pendências abaixo.
+A etapa 17, Milhas na API, está concluída. Escolha a próxima entre as pendências abaixo.
 
 ## 7. Próximas tarefas
 
@@ -192,7 +199,6 @@ A etapa 16, BankCore Travel, está concluída. Escolha a próxima entre as pend�
 
 **Pendências conhecidas, fora das etapas planejadas**
 
-- [ ] BankCore Travel na API: guardar as milhas no banco e acumular com as compras do cartão. Hoje o módulo existe só no frontend.
 - [ ] Só para uso real: recuperação de senha e do número da conta. Exige um contato confirmado, como e-mail. Hoje, quem esquecer perde o acesso.
 - [ ] CPF e verificação de identidade. Hoje qualquer pessoa abre quantas contas quiser, até 10 por hora por IP.
 - [ ] Depósito real: hoje o cliente credita qualquer valor na própria conta.
@@ -246,9 +252,12 @@ A etapa 16, BankCore Travel, está concluída. Escolha a próxima entre as pend�
 
 **BankCore Travel**
 
-- A API não tem milhas. `travelService.ts` roda no navegador, com ou sem mocks, mas tem a forma dos outros services (assíncrono, `Page`, `ApiError`, chave de idempotência): para ligar uma API, só ele e `travelStore.ts` mudam.
-- As milhas ficam no `sessionStorage`, por conta, e recomeçam ao fechar a aba. O saldo é sempre a soma do histórico, nunca um número à parte.
-- A conta 1001 começa com um ano de histórico; as outras, com um bônus. Textos, preços e fotos estão em `travelData.ts`.
+- O saldo é sempre a soma de `movimentacao_milhas`, nunca um número à parte. Toda saída bloqueia a linha da conta antes de somar.
+- A compra no cartão rende 10 milhas por real, sem frações, na mesma transação (`MilhasService.acumular`). Pagar a fatura não rende. A resposta da compra informa as milhas ganhas, então o frontend não conhece a regra.
+- **O preço dos pacotes fica só na API** (enum `Pacote`). Textos e fotos ficam em `travelData.ts`, ligados pelo código, como `nova-york`. Um destino novo precisa dos dois e do mock.
+- O bônus de 75.000 milhas sai de um evento, `ContaAberta`, na transação que abre a conta: assim, `conta` não depende de `milhas`. A migração V5 premiou as contas que já existiam.
+- No frontend, `useOperation` do resgate fica na página, não no diálogo: fechar a confirmação depois de uma resposta perdida não pode descartar a chave de idempotência.
+- Só a demonstração tem um ano de histórico (`mockMiles.ts`). Com a API, a conta 1001 começa com o bônus e as três compras iniciais.
 - Companhias aéreas são inventadas e não há nome de hotel. `DemoDataNotice` precisa aparecer onde um pacote for oferecido.
 - As fotos têm licença livre (`CREDITOS.md`) e dois tamanhos, 640 e 1280 px. **CC BY exige o crédito visível**: ele fica sob a foto, na página do destino. Ao trocar uma foto, atualize os dois lugares.
 - O resgate não passa pela conta: o saldo em reais nunca muda.
@@ -297,8 +306,9 @@ A etapa 16, BankCore Travel, está concluída. Escolha a próxima entre as pend�
 | Senha com acentos no limite do BCrypt aceitava texto a mais no fim | `SessaoController` mede a senha em bytes, não em caracteres; há teste |
 | Com o banco fora do ar, o login respondia "senha incorreta" | `SessaoController` trata só `BadCredentialsException`; o resto vira erro interno e vai para o log |
 | O foco ia para o título até 30 ms depois da troca de página e podia sair do campo em que o cliente já digitava | `useFocusOnNavigation` usa `useLayoutEffect`: o foco muda junto com a página |
-| Um clique duplo no resgate podia gastar as milhas duas vezes: a operação é imediata, e o diálogo ainda aceitava cliques até a troca de página | `RedeemDialog` ignora cliques depois do sucesso; há teste |
+| Um clique duplo no resgate podia gastar as milhas duas vezes: o diálogo ainda aceitava cliques até a troca de página | `PackagePage` ignora cliques depois do sucesso; há teste |
 | `ButtonLink` secundário saía com a cor padrão de link do navegador | Cor definida em `.secondary`, no `Button.module.css` |
+| Um teste da bolsa falhava de vez em quando: o gráfico também podia falhar, com a mesma mensagem | O teste espera o gráfico antes de simular a queda da conexão |
 | O jsdom não implementa `showModal` | Substituto em `src/test/setup.ts`; comportamento real conferido no Edge |
 | O MockMvc não devolvia o cookie `XSRF-TOKEN` | `SessaoHttpTest` testa a sessão por HTTP real |
 | Dependência circular entre os pacotes `conta` e `sessao` | Limitador movido para o pacote `limite` |

@@ -78,6 +78,8 @@ it('saves favorites and filters by them without losing the focus', async () => {
 it('undoes a favorite that was not saved', async () => {
   renderPage(<StocksPage />)
   const star = (await list()).getByRole('button', { name: 'Favoritar Farol Seguros' })
+  // Otherwise the chart could fail too, with the same message
+  await screen.findByRole('slider')
   api.defaults.adapter = offline
   await userEvent.click(star)
   expect(await screen.findByText(/conectar ao servidor/)).toBeInTheDocument()

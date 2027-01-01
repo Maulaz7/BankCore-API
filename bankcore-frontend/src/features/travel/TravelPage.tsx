@@ -1,4 +1,6 @@
 import { PageHeader } from '@/components/layout/PageHeader'
+import { Card } from '@/components/ui/Card/Card'
+import { ErrorState } from '@/components/ui/ErrorState/ErrorState'
 import { useCurrentAccountNumber } from '@/features/auth/useCurrentAccountNumber'
 import { latestData } from '@/hooks/useQuery'
 import { DemoDataNotice } from './DemoDataNotice'
@@ -7,11 +9,12 @@ import { MilesSummaryCards } from './MilesSummaryCards'
 import { PackageCard } from './PackageCard'
 import { travelPackages } from './travelData'
 import styles from './TravelPage.module.css'
-import { useMilesSummary } from './useTravel'
+import { useCatalog } from './useTravel'
 
 export function TravelPage() {
   const accountNumber = useCurrentAccountNumber()
-  const balance = latestData(useMilesSummary(accountNumber, 0))?.balance
+  const catalog = useCatalog(accountNumber)
+  const data = latestData(catalog)
 
   return (
     <div className={styles.page}>
@@ -20,16 +23,34 @@ export function TravelPage() {
         description="Acumule milhas e troque por experiências."
       />
       <div className={styles.sections}>
-        <MilesSummaryCards />
+        <MilesSummaryCards prices={data?.prices} />
         <section aria-labelledby="destinos" className={styles.catalog}>
           <h2 id="destinos" className={styles.title}>
             Destinos para resgatar
           </h2>
           <DemoDataNotice />
+          {catalog.status === 'error' && (
+            <Card>
+              <ErrorState
+                title="Não foi possível carregar os preços"
+                description={catalog.error.message}
+                onRetry={catalog.reload}
+              />
+            </Card>
+          )}
+          {catalog.status === 'loading' && (
+            <p role="status" className="visually-hidden">
+              Carregando preços
+            </p>
+          )}
           <ul role="list" className={styles.packages}>
             {travelPackages.map((travelPackage) => (
               <li key={travelPackage.slug}>
-                <PackageCard travelPackage={travelPackage} balance={balance} />
+                <PackageCard
+                  travelPackage={travelPackage}
+                  price={data?.prices[travelPackage.slug]}
+                  balance={data?.balance}
+                />
               </li>
             ))}
           </ul>

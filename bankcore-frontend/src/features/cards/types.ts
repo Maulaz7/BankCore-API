@@ -20,6 +20,12 @@ export type CardEntry = {
   data: string
 }
 
+/** Answer to a purchase. */
+export type PurchaseReceipt = CardEntry & {
+  /** Earned in BankCore Travel. */
+  milhas: number
+}
+
 export type Purchase = {
   estabelecimento: string
   valor: string

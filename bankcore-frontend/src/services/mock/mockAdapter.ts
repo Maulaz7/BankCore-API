@@ -7,6 +7,7 @@ import {
 } from 'axios'
 import { MockApiError, MockBank } from './mockBank'
 import { history, isStock, quote } from './mockMarket'
+import { packagePrices } from './mockMiles'
 
 type Result = { status: number; body?: unknown }
 
@@ -139,6 +140,14 @@ function handle(bank: MockBank, session: MockSession, config: InternalAxiosReque
       if (result) return result
     }
 
+    if (route === 'GET /viagens') return { status: 200, body: packagePrices }
+
+    match = /^(GET|POST) \/contas\/(\d+)\/milhas(\/\w+)?$/.exec(route)
+    if (match) {
+      const result = handleMiles(bank, own(Number(match[2])), match[1] + (match[3] ?? ''), config, body)
+      if (result) return result
+    }
+
     match = /^POST \/contas\/(\d+)\/depositos$/.exec(route)
     if (match) return { status: 201, body: bank.deposit(own(Number(match[1])), body.valor) }
 
@@ -179,6 +188,26 @@ function handleCard(
       return { status: 201, body: bank.purchase(numero, body.estabelecimento, body.valor) }
     case 'POST/pagamentos':
       return { status: 201, body: bank.payBill(numero, body.valor) }
+  }
+}
+
+function handleMiles(
+  bank: MockBank,
+  numero: number,
+  action: string,
+  config: InternalAxiosRequestConfig,
+  body: Record<string, unknown>,
+): Result | undefined {
+  const miles = bank.miles(numero)
+  switch (action) {
+    case 'GET':
+      return { status: 200, body: miles.summary(config.params?.dias ?? 30) }
+    case 'GET/movimentacoes':
+      return { status: 200, body: paginate(miles.entries, config) }
+    case 'GET/resgates':
+      return { status: 200, body: paginate(miles.rewards, config) }
+    case 'POST/resgates':
+      return { status: 201, body: bank.redeem(numero, body.pacote) }
   }
 }
 

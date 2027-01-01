@@ -1,4 +1,4 @@
-import { Gift, Plane, ReceiptText } from 'lucide-react'
+import { Gift, Plane, ReceiptText, ShoppingBag } from 'lucide-react'
 import { useState } from 'react'
 import { Card } from '@/components/ui/Card/Card'
 import { EntryList } from '@/components/ui/EntryList/EntryList'
@@ -36,12 +36,15 @@ export function MilesHistory() {
   )
 }
 
-function toEntry({ description, date, miles, reward }: MilesEntry) {
+const icons = { BONUS: Gift, COMPRA: ShoppingBag, RESGATE: Plane }
+
+function toEntry({ tipo, descricao, data, milhas }: MilesEntry) {
+  const isCredit = tipo !== 'RESGATE'
   return {
-    icon: reward ? Plane : Gift,
-    description,
-    date,
-    amount: `${reward ? '-' : '+'}${formatMiles(miles)}`,
-    isCredit: !reward,
+    icon: icons[tipo],
+    description: descricao,
+    date: data,
+    amount: `${isCredit ? '+' : '-'}${formatMiles(milhas)}`,
+    isCredit,
   }
 }

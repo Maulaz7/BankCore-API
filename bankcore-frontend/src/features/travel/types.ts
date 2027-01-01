@@ -1,9 +1,8 @@
 export type TravelPackage = {
-  /** Used in the URL and in the file names of the photos. */
+  /** Code in the API. Also used in the URL and in the file names of the photos. */
   slug: string
   city: string
   country: string
-  miles: number
   airline: string
   nights: number
   hotelStars: 4 | 5
@@ -22,22 +21,26 @@ export type PhotoCredit = {
   source: string
 }
 
+/** Miles needed for each package, by slug. */
+export type PackagePrices = Record<string, number>
+
 export type MilesEntry = {
   id: string
-  description: string
-  /** Always positive. */
-  miles: number
+  tipo: 'BONUS' | 'COMPRA' | 'RESGATE'
+  descricao: string
+  /** Always positive: the type tells whether they were earned or spent. */
+  milhas: number
   /** ISO 8601. */
-  date: string
-  /** Present when the miles were spent. Without it, they were earned. */
-  reward?: { slug: string; code: string }
+  data: string
+  /** Slug of the package. Only redemptions have it, as `codigo`. */
+  pacote: string | null
+  /** Made-up voucher. */
+  codigo: string | null
 }
 
-export type Reward = MilesEntry & Required<Pick<MilesEntry, 'reward'>>
-
 export type MilesSummary = {
-  balance: number
-  /** In the requested period, as `redeemed`. */
-  earned: number
-  redeemed: number
+  saldo: number
+  /** In the requested period, as `utilizadas`. */
+  acumuladas: number
+  utilizadas: number
 }

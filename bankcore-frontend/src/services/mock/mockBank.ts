@@ -1,9 +1,12 @@
 import type { Account, AccountHolder } from '@/features/accounts/types'
-import type { CardEntry, CreditCard } from '@/features/cards/types'
+import type { CardEntry, CreditCard, PurchaseReceipt } from '@/features/cards/types'
 import type { AccountSummary } from '@/features/dashboard/types'
 import { isCredit } from '@/features/transactions/isCredit'
 import type { Transaction, TransactionType } from '@/features/transactions/types'
+import type { MilesEntry } from '@/features/travel/types'
 import { centsToDecimal, decimalToCents } from '@/utils/money'
+
+import { addPastYear, findPackage, milesFor, MockMiles, WELCOME_BONUS } from './mockMiles'
 
 export class MockApiError extends Error {
   readonly status: number
@@ -25,6 +28,7 @@ type StoredAccount = {
   history: Transaction[]
   card?: StoredCard
   favorites: Set<string>
+  miles: MockMiles
 }
 
 type StoredCard = {
@@ -69,8 +73,8 @@ export class MockBank {
   private readonly accounts = new Map<number, StoredAccount>()
 
   constructor() {
-    this.open(1001, 'Sophia')
-    this.open(1002, 'Guilherme')
+    addPastYear(this.open(1001, 'Sophia').miles)
+    addWelcomeBonus(this.open(1002, 'Guilherme').miles)
 
     // Final balances match DadosDeDesenvolvimento.java: 1500.00 and 500.00
     // The older months cancel out
@@ -118,7 +122,7 @@ export class MockBank {
     }
     const valid = parseNewPassword(password)
     const numero = 10_000_000 + Math.floor(Math.random() * 90_000_000)
-    this.open(numero, name, valid)
+    addWelcomeBonus(this.open(numero, name, valid).miles)
     return this.holder(numero)
   }
 
@@ -228,7 +232,7 @@ export class MockBank {
     return this.card(numero)
   }
 
-  purchase(numero: number, store: unknown, valor: unknown, date?: Date): CardEntry {
+  purchase(numero: number, store: unknown, valor: unknown, date?: Date): PurchaseReceipt {
     const card = this.findCard(numero)
     const name = String(store ?? '').trim().replace(/ +/g, ' ')
     if (name.length > 60 || !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,'’&/*+-]+$/u.test(name)) {
@@ -250,7 +254,11 @@ export class MockBank {
       throw new MockApiError(422, 'LIMITE_INSUFICIENTE', 'Limite insuficiente.')
     }
     card.billCents += cents
-    return recordCardEntry(card, 'COMPRA', name, cents, date)
+    const milhas = milesFor(cents)
+    if (milhas > 0) {
+      this.miles(numero).add({ tipo: 'COMPRA', descricao: `Compra: ${name}`, milhas }, date)
+    }
+    return { ...recordCardEntry(card, 'COMPRA', name, cents, date), milhas }
   }
 
   payBill(numero: number, valor: unknown): Transaction {
@@ -271,6 +279,29 @@ export class MockBank {
     return this.find(numero).favorites
   }
 
+  miles(numero: number): MockMiles {
+    return this.find(numero).miles
+  }
+
+  redeem(numero: number, codigo: unknown): MilesEntry {
+    const miles = this.miles(numero)
+    const chosen = findPackage(codigo)
+    if (!chosen) throw new MockApiError(404, 'PACOTE_NAO_ENCONTRADO', 'Este pacote não existe.')
+    if (miles.balance < chosen.milhas) {
+      throw new MockApiError(
+        422,
+        'MILHAS_INSUFICIENTES',
+        'Milhas insuficientes para este pacote.',
+      )
+    }
+    return miles.add({
+      tipo: 'RESGATE',
+      descricao: `Resgate: ${chosen.destino}`,
+      milhas: chosen.milhas,
+      pacote: chosen.codigo,
+    })
+  }
+
   private findCard(numero: number): StoredCard {
     const { card } = this.find(numero)
     if (!card) {
@@ -279,8 +310,18 @@ export class MockBank {
     return card
   }
 
-  private open(numero: number, titular: string, password = DEFAULT_PASSWORD) {
-    this.accounts.set(numero, { numero, titular, password, cents: 0, history: [], favorites: new Set() })
+  private open(numero: number, titular: string, password = DEFAULT_PASSWORD): StoredAccount {
+    const account: StoredAccount = {
+      numero,
+      titular,
+      password,
+      cents: 0,
+      history: [],
+      favorites: new Set(),
+      miles: new MockMiles(),
+    }
+    this.accounts.set(numero, account)
+    return account
   }
 
   private find(numero: number): StoredAccount {
@@ -307,6 +348,10 @@ export class MockBank {
     account.history.unshift(transaction)
     return transaction
   }
+}
+
+function addWelcomeBonus(miles: MockMiles) {
+  miles.add({ tipo: 'BONUS', descricao: 'Bônus de boas-vindas', milhas: WELCOME_BONUS })
 }
 
 function recordCardEntry(

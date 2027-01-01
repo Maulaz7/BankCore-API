@@ -58,7 +58,7 @@ it('buys within the limit and pays the whole bill', async () => {
 
   await userEvent.clear(dialog.getByLabelText('Valor'))
   await userEvent.type(dialog.getByLabelText('Valor'), '2795{Enter}')
-  expect(await screen.findByText('Compra de R$ 27,95 em Padaria realizada.')).toBeInTheDocument()
+  expect(await screen.findByText('Compra de R$ 27,95 em Padaria realizada. Você ganhou 279 milhas.')).toBeInTheDocument()
   expect(await bill().findByText('R$ 500,00')).toBeInTheDocument()
   const list = within(screen.getByRole('region', { name: 'Compras e pagamentos' }))
   expect((await list.findAllByRole('listitem'))[0]).toHaveTextContent(/Padaria.*R\$\s27,95/)
@@ -80,7 +80,7 @@ it('waits for the new bill before offering to pay it', async () => {
   renderPage(<CardPage />)
   await userEvent.click(await screen.findByRole('button', { name: 'Simular compra' }))
   await userEvent.keyboard('Padaria{Tab}2795{Enter}')
-  await screen.findByText('Compra de R$ 27,95 em Padaria realizada.')
+  await screen.findByText('Compra de R$ 27,95 em Padaria realizada. Você ganhou 279 milhas.')
 
   const pay = bill().getByRole('button', { name: 'Pagar fatura' })
   await userEvent.click(pay)

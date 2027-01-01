@@ -1,4 +1,5 @@
 import { Gift } from 'lucide-react'
+import { useState } from 'react'
 import { generatePath } from 'react-router'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Badge } from '@/components/ui/Badge/Badge'
@@ -6,9 +7,11 @@ import { ButtonLink } from '@/components/ui/Button/ButtonLink'
 import { Card } from '@/components/ui/Card/Card'
 import { EmptyState } from '@/components/ui/EmptyState/EmptyState'
 import { ErrorState } from '@/components/ui/ErrorState/ErrorState'
+import { Pagination } from '@/components/ui/Pagination/Pagination'
 import { Skeleton } from '@/components/ui/Skeleton/Skeleton'
 import { paths } from '@/config/paths'
 import { useCurrentAccountNumber } from '@/features/auth/useCurrentAccountNumber'
+import { latestData } from '@/hooks/useQuery'
 import { formatDateTime } from '@/utils/date'
 import { formatMiles } from '@/utils/miles'
 import { DemoDataNotice } from './DemoDataNotice'
@@ -16,25 +19,35 @@ import { PackageFacts } from './PackageFacts'
 import { PackagePhoto } from './PackagePhoto'
 import styles from './RewardsPage.module.css'
 import { findPackage } from './travelData'
-import type { Reward } from './types'
+import type { MilesEntry } from './types'
 import { useRewards } from './useTravel'
 
+const PAGE_SIZE = 10
+
 export function RewardsPage() {
-  const rewards = useRewards(useCurrentAccountNumber())
+  const accountNumber = useCurrentAccountNumber()
+  const [page, setPage] = useState(1)
+  const rewards = useRewards(accountNumber, page - 1, PAGE_SIZE)
+  const total = latestData(rewards)?.total ?? 0
 
   return (
     <>
       <PageHeader title="Minhas Recompensas" description="Pacotes que você já resgatou." />
-      {rewards.status === 'success' && rewards.data.length > 0 ? (
+      {rewards.status === 'success' && rewards.data.itens.length > 0 ? (
         <div className={styles.page}>
           <DemoDataNotice />
           <ul role="list" className={styles.list}>
-            {rewards.data.map((reward) => (
+            {rewards.data.itens.map((reward) => (
               <li key={reward.id}>
                 <RewardItem {...reward} />
               </li>
             ))}
           </ul>
+          <Pagination
+            page={page}
+            totalPages={Math.ceil(total / PAGE_SIZE)}
+            onPageChange={setPage}
+          />
         </div>
       ) : (
         <Card>
@@ -65,9 +78,9 @@ export function RewardsPage() {
   )
 }
 
-function RewardItem({ date, miles, reward: { slug, code } }: Reward) {
-  const travelPackage = findPackage(slug)
-  // Saved by an older version of the catalog
+function RewardItem({ data, milhas, pacote, codigo }: MilesEntry) {
+  const travelPackage = findPackage(pacote ?? undefined)
+  // The catalog no longer has it
   if (!travelPackage) return null
 
   return (
@@ -88,20 +101,20 @@ function RewardItem({ date, miles, reward: { slug, code } }: Reward) {
         <dl className={styles.receipt}>
           <div>
             <dt>Resgatado em</dt>
-            <dd>{formatDateTime(date)}</dd>
+            <dd>{formatDateTime(data)}</dd>
           </div>
           <div>
             <dt>Milhas utilizadas</dt>
-            <dd>{formatMiles(miles)}</dd>
+            <dd>{formatMiles(milhas)}</dd>
           </div>
           <div>
             <dt>Código fictício</dt>
-            <dd>{code}</dd>
+            <dd>{codigo}</dd>
           </div>
         </dl>
         <div>
           <ButtonLink
-            to={generatePath(paths.travelPackage, { slug })}
+            to={generatePath(paths.travelPackage, { slug: travelPackage.slug })}
             variant="secondary"
             size="sm"
             aria-label={`Ver detalhes de ${travelPackage.city}`}

@@ -2,7 +2,7 @@ import type { Transaction } from '@/features/transactions/types'
 import { api } from '@/services/api'
 import { idempotent } from '@/services/idempotency'
 import type { Page } from '@/services/types'
-import type { CardEntry, CreditCard, Purchase } from './types'
+import type { CardEntry, CreditCard, Purchase, PurchaseReceipt } from './types'
 
 /** Resolves with null when the account has no card yet. */
 export async function getCard(numero: number, signal?: AbortSignal): Promise<CreditCard | null> {
@@ -43,8 +43,8 @@ export async function purchase(
   numero: number,
   request: Purchase,
   idempotencyKey: string,
-): Promise<CardEntry> {
-  const { data } = await api.post<CardEntry>(
+): Promise<PurchaseReceipt> {
+  const { data } = await api.post<PurchaseReceipt>(
     `/contas/${numero}/cartao/compras`,
     request,
     idempotent(idempotencyKey),
