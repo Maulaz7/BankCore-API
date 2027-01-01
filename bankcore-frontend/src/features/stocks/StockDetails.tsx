@@ -1,8 +1,8 @@
 import { Card } from '@/components/ui/Card/Card'
 import { ErrorState } from '@/components/ui/ErrorState/ErrorState'
+import { SegmentedControl } from '@/components/ui/SegmentedControl/SegmentedControl'
 import { Skeleton } from '@/components/ui/Skeleton/Skeleton'
 import { useAutoRefresh } from '@/hooks/useAutoRefresh'
-import { cx } from '@/utils/cx'
 import { decimalToCents, formatCurrency } from '@/utils/money'
 import { PriceChange } from './PriceChange'
 import { PriceChart } from './PriceChart'
@@ -51,18 +51,13 @@ export function StockDetails({ stock, period, onPeriodChange }: StockDetailsProp
         )}
       </p>
 
-      <div role="group" aria-label="Período do gráfico" className={styles.periods}>
-        {periods.map(({ value, label }) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={value === period}
-            className={cx(styles.period, value === period && styles.selected)}
-            onClick={() => onPeriodChange(value)}
-          >
-            {label}
-          </button>
-        ))}
+      <div className={styles.periods}>
+        <SegmentedControl
+          label="Período do gráfico"
+          options={periods}
+          value={period}
+          onChange={onPeriodChange}
+        />
       </div>
 
       {data ? (

@@ -49,6 +49,8 @@
 
 .secondary {
   border-color: var(--color-border-strong);
+  /* Links do not inherit the text color */
+  color: var(--color-text);
 
   &:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--color-surface-hover);

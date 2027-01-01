@@ -1,6 +1,6 @@
 # BankCore: frontend
 
-Aplicação web do BankCore. O cliente abre uma conta, entra com o número dela e a senha, vê o saldo, deposita, saca, transfere, consulta o extrato, usa um cartão de crédito simulado, acompanha ações fictícias da bolsa e troca a senha.
+Aplicação web do BankCore. O cliente abre uma conta, entra com o número dela e a senha, vê o saldo, deposita, saca, transfere, consulta o extrato, usa um cartão de crédito simulado, acompanha ações fictícias da bolsa, troca milhas demonstrativas por viagens e troca a senha.
 
 Feita com React, TypeScript e Vite. Consome a API em Spring Boot que fica na raiz deste repositório, mas também roda sozinha, com dados simulados.
 
@@ -62,17 +62,17 @@ As contas de teste são as mesmas. Os dados ficam gravados na pasta `data/`, na 
 ```text
 src/
 ├── app/          # rotas, página de erro e 404
-├── features/     # uma pasta por funcionalidade: auth, accounts, cards, dashboard, stocks, transactions, transfers
+├── features/     # uma pasta por funcionalidade: auth, accounts, cards, dashboard, stocks, transactions, transfers, travel
 ├── components/   # ui/ (botões, campos, modal...) e layout/ (sidebar, header...)
 ├── services/     # cliente HTTP, erros e dados simulados (mock/)
 ├── hooks/        # consultas, operações, foco e preferências
-├── utils/        # dinheiro, datas e classes CSS
+├── utils/        # dinheiro, datas, milhas e classes CSS
 ├── styles/       # cores, espaçamentos e estilos globais
 ├── config/       # caminhos das rotas
 └── test/         # apoio aos testes
 ```
 
-O fluxo dos dados é página → hook → service → Axios.
+O fluxo dos dados é página → hook → service → Axios. A exceção é `features/travel`: a API não tem milhas, então o service usa o `sessionStorage`.
 
 ## Ao alterar o código
 

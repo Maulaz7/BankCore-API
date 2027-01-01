@@ -1,0 +1,90 @@
+.grid {
+  display: grid;
+  gap: var(--space-5);
+
+  @container travel (min-width: 46rem) {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
+/* Same look as the credit card */
+.member {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-width: 0;
+  min-height: 15rem;
+  padding: var(--space-5);
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--color-accent) 32%, var(--color-bg));
+
+  /* Two overlapping circles in the corner */
+  &::before,
+  &::after {
+    position: absolute;
+    width: 20rem;
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    opacity: 0.14;
+    content: '';
+  }
+
+  &::before {
+    right: -6rem;
+    bottom: -8rem;
+  }
+
+  &::after {
+    right: 6rem;
+    bottom: -13rem;
+  }
+
+  & > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.program {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.balance {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+}
+
+.holder {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.totals {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+
+  dt {
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+  }
+}
+
+.earned {
+  color: var(--color-success);
+}

@@ -2,7 +2,7 @@
 
 Referência para retomar o desenvolvimento em outra sessão. Atualizado em **31/12/2026**.
 
-**Situação:** etapas 0 a 15 concluídas; falta conferir com um leitor de tela real. O código está na branch `master` de [Maulaz7/BankCore-API](https://github.com/Maulaz7/BankCore-API), repositório público, e a demonstração em https://maulaz7.github.io/BankCore-API/.
+**Situação:** etapas 0 a 16 concluídas; falta conferir com um leitor de tela real. O código está na branch `master` de [Maulaz7/BankCore-API](https://github.com/Maulaz7/BankCore-API), repositório público, e a demonstração em https://maulaz7.github.io/BankCore-API/.
 
 Caminhos começando com `src/` são relativos a `bankcore-frontend/`. Os do backend estão indicados como "raiz do repositório".
 
@@ -13,7 +13,7 @@ Construir uma aplicação bancária profissional, com código limpo, organizado,
 - **Backend** (raiz do repositório): API REST em Java.
 - **Frontend** (`bankcore-frontend/`): aplicação React separada, que consome a API.
 
-O que o usuário já consegue fazer: abrir uma conta, entrar com número da conta e senha, ver o saldo e o resumo de 12 meses, depositar, sacar, transferir, consultar o extrato, pedir e usar um cartão de crédito simulado, acompanhar ações fictícias da bolsa, trocar a senha e sair.
+O que o usuário já consegue fazer: abrir uma conta, entrar com número da conta e senha, ver o saldo e o resumo de 12 meses, depositar, sacar, transferir, consultar o extrato, pedir e usar um cartão de crédito simulado, acompanhar ações fictícias da bolsa, trocar milhas demonstrativas por pacotes de viagem, trocar a senha e sair.
 
 ### Como rodar
 
@@ -76,7 +76,8 @@ bankcore-frontend/
     │   ├── dashboard/    # página inicial, totais do mês e gráfico
     │   ├── stocks/       # bolsa: cotações, gráfico e favoritas
     │   ├── transactions/ # extrato, depósito e saque
-    │   └── transfers/    # transferência com confirmação
+    │   ├── transfers/    # transferência com confirmação
+    │   └── travel/       # BankCore Travel: milhas, destinos e resgates, só no navegador
     ├── services/         # Axios, erros, idempotência e mock/
     ├── hooks/            # useQuery, useOperation, useStoredFlag
     ├── utils/            # dinheiro, datas, classes CSS
@@ -85,7 +86,7 @@ bankcore-frontend/
     └── test/             # setup e renderPage
 ```
 
-Rotas: `/entrar`, `/abrir-conta`, `/` (dashboard), `/transferencias`, `/cartao`, `/bolsa`, `/extrato`, `/alterar-senha`.
+Rotas: `/entrar`, `/abrir-conta`, `/` (dashboard), `/transferencias`, `/cartao`, `/bolsa`, `/extrato`, `/viagens`, `/viagens/:slug`, `/recompensas`, `/alterar-senha`.
 
 ### Backend (raiz do repositório)
 
@@ -157,12 +158,13 @@ Depósito, saque, transferência, compra e pagamento levam o cabeçalho `Idempot
 | 13. Novo layout | sidebar solta, titular no topo, totais do mês com variação, gráfico de 12 meses e consulta `resumo` na API |
 | 14. Cartão de crédito | cartão, limite, fatura, bloqueio, compra simulada e pagamento com o saldo, na API e nas telas |
 | 15. Bolsa de valores | cotações simuladas, gráfico por período, favoritas e resumo no dashboard; `README.md` e capturas atualizados |
+| 16. BankCore Travel | seção Experiências na sidebar, saldo e histórico de milhas, 8 destinos, resgate com confirmação e Minhas Recompensas; backend sem mudanças |
 
 **Última verificação (31/12/2026):**
 
-- Frontend: 110 de 110 testes, lint e checagem de tipos sem erros.
+- Frontend: 126 de 126 testes, lint e checagem de tipos sem erros.
 - Backend: 90 de 90 testes no Java 21: 62 no PostgreSQL 18.7, incluindo operações simultâneas, 2 no H2 e 26 sem banco.
-- Etapas 13 a 15: Edge, Firefox e WebKit, de 320 a 1600 px com os mocks (nenhuma violação no axe-core) e em 1366 px com a API real no H2.
+- Etapas 13 a 16: Edge, Firefox e WebKit, de 320 a 1600 px com os mocks (nenhuma violação no axe-core) e em 1366 px com a API real no H2.
 - Modo de produção com PostgreSQL local e usuário sem privilégios: migração, operações, reinício após encerramento forçado e recuperação depois de queda do banco.
 - `npm audit`: nenhuma vulnerabilidade conhecida.
 - GitHub Actions (Linux): testes do backend e do frontend, lint e build passaram. Rodam a cada envio para `master` e em pull requests (`.github/workflows/testes.yml`).
@@ -176,7 +178,7 @@ Depósito, saque, transferência, compra e pagamento levam o cabeçalho `Idempot
 
 ## 6. Etapa atual
 
-A etapa 15, Bolsa de valores, está concluída. Escolha a próxima entre as pendências abaixo.
+A etapa 16, BankCore Travel, está concluída. Escolha a próxima entre as pendências abaixo.
 
 ## 7. Próximas tarefas
 
@@ -190,6 +192,7 @@ A etapa 15, Bolsa de valores, está concluída. Escolha a próxima entre as pend
 
 **Pendências conhecidas, fora das etapas planejadas**
 
+- [ ] BankCore Travel na API: guardar as milhas no banco e acumular com as compras do cartão. Hoje o módulo existe só no frontend.
 - [ ] Só para uso real: recuperação de senha e do número da conta. Exige um contato confirmado, como e-mail. Hoje, quem esquecer perde o acesso.
 - [ ] CPF e verificação de identidade. Hoje qualquer pessoa abre quantas contas quiser, até 10 por hora por IP.
 - [ ] Depósito real: hoje o cliente credita qualquer valor na própria conta.
@@ -210,7 +213,7 @@ A etapa 15, Bolsa de valores, está concluída. Escolha a próxima entre as pend
 **Desempenho**
 
 - As páginas ficam no mesmo arquivo, sem carregamento sob demanda. React, React Router e Axios são cerca de 90% do JavaScript: dividir por página economizaria só 5 kB e deixou a primeira visita de 0,1 a 0,3 s mais lenta. Reavalie se uma página trouxer uma biblioteca pesada, como a de gráficos.
-- As bibliotecas ficam em `vendor`, separadas do código do app (`vite.config.ts`). Após uma atualização, quem já usou o sistema baixa cerca de 25 kB em vez de 150 kB, desde que o servidor envie os cabeçalhos de cache.
+- As bibliotecas ficam em `vendor`, separadas do código do app (`vite.config.ts`). Após uma atualização, quem já usou o sistema baixa cerca de 33 kB em vez de 160 kB, desde que o servidor envie os cabeçalhos de cache.
 
 **Dinheiro e operações**
 
@@ -240,6 +243,15 @@ A etapa 15, Bolsa de valores, está concluída. Escolha a próxima entre as pend
 - A variação do dia conta desde a meia-noite de Brasília. Os preços mudam a cada minuto.
 - `useAutoRefresh` atualiza a cada 30 segundos e para após 5 minutos sem uso ou com a página oculta. **Sem isso, a sessão nunca expiraria em um computador abandonado.**
 - Se uma atualização falha, os últimos preços continuam na tela, com um aviso.
+
+**BankCore Travel**
+
+- A API não tem milhas. `travelService.ts` roda no navegador, com ou sem mocks, mas tem a forma dos outros services (assíncrono, `Page`, `ApiError`, chave de idempotência): para ligar uma API, só ele e `travelStore.ts` mudam.
+- As milhas ficam no `sessionStorage`, por conta, e recomeçam ao fechar a aba. O saldo é sempre a soma do histórico, nunca um número à parte.
+- A conta 1001 começa com um ano de histórico; as outras, com um bônus. Textos, preços e fotos estão em `travelData.ts`.
+- Companhias aéreas são inventadas e não há nome de hotel. `DemoDataNotice` precisa aparecer onde um pacote for oferecido.
+- As fotos têm licença livre (`CREDITOS.md`) e dois tamanhos, 640 e 1280 px. **CC BY exige o crédito visível**: ele fica sob a foto, na página do destino. Ao trocar uma foto, atualize os dois lugares.
+- O resgate não passa pela conta: o saldo em reais nunca muda.
 
 **Resumo mensal**
 
@@ -285,6 +297,8 @@ A etapa 15, Bolsa de valores, está concluída. Escolha a próxima entre as pend
 | Senha com acentos no limite do BCrypt aceitava texto a mais no fim | `SessaoController` mede a senha em bytes, não em caracteres; há teste |
 | Com o banco fora do ar, o login respondia "senha incorreta" | `SessaoController` trata só `BadCredentialsException`; o resto vira erro interno e vai para o log |
 | O foco ia para o título até 30 ms depois da troca de página e podia sair do campo em que o cliente já digitava | `useFocusOnNavigation` usa `useLayoutEffect`: o foco muda junto com a página |
+| Um clique duplo no resgate podia gastar as milhas duas vezes: a operação é imediata, e o diálogo ainda aceitava cliques até a troca de página | `RedeemDialog` ignora cliques depois do sucesso; há teste |
+| `ButtonLink` secundário saía com a cor padrão de link do navegador | Cor definida em `.secondary`, no `Button.module.css` |
 | O jsdom não implementa `showModal` | Substituto em `src/test/setup.ts`; comportamento real conferido no Edge |
 | O MockMvc não devolvia o cookie `XSRF-TOKEN` | `SessaoHttpTest` testa a sessão por HTTP real |
 | Dependência circular entre os pacotes `conta` e `sessao` | Limitador movido para o pacote `limite` |

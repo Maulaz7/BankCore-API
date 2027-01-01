@@ -6,5 +6,8 @@ export const paths = {
   card: '/cartao',
   stocks: '/bolsa',
   statement: '/extrato',
+  travel: '/viagens',
+  travelPackage: '/viagens/:slug',
+  rewards: '/recompensas',
   changePassword: '/alterar-senha',
 } as const

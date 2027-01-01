@@ -2,11 +2,11 @@
 
 [![Testes](https://github.com/Maulaz7/BankCore-API/actions/workflows/testes.yml/badge.svg)](https://github.com/Maulaz7/BankCore-API/actions/workflows/testes.yml)
 
-Banco digital completo, com API em Java e Spring Boot e aplicação web em React. O cliente abre uma conta, deposita, saca, transfere, consulta o extrato, usa um cartão de crédito e acompanha ações da bolsa.
+Banco digital completo, com API em Java e Spring Boot e aplicação web em React. O cliente abre uma conta, deposita, saca, transfere, consulta o extrato, usa um cartão de crédito, acompanha ações da bolsa e troca milhas por viagens.
 
 **[Abrir a demonstração](https://maulaz7.github.io/BankCore-API/)**: entre com a conta `1001` e a senha `123456`. Ela roda só no navegador, com dados simulados; a API em Java está neste repositório.
 
-> Projeto de portfólio. As contas, o dinheiro, o cartão, as empresas da bolsa e suas cotações são fictícios.
+> Projeto de portfólio. As contas, o dinheiro, o cartão, as empresas da bolsa, suas cotações, as milhas e os pacotes de viagem são fictícios.
 
 ![Dashboard com o saldo, o gráfico de entradas e saídas, a bolsa, o cartão de crédito e as últimas movimentações](docs/imagens/dashboard.png)
 
@@ -30,7 +30,7 @@ Banco digital completo, com API em Java e Spring Boot e aplicação web em React
 **Os gráficos são SVG próprio, sem biblioteca.** Dá para lê-los com o mouse, o toque, o teclado ou um leitor de tela. Os preços da bolsa se atualizam sozinhos, mas param quando ninguém usa a página, para a sessão poder expirar.
 [Gráfico de preços](bankcore-frontend/src/features/stocks/PriceChart.tsx) · [Atualização](bankcore-frontend/src/hooks/useAutoRefresh.ts)
 
-**Os testes usam o banco da produção.** A API é testada em um PostgreSQL real, que o Maven baixa e inicia sozinho. São 90 testes no backend e 110 no frontend, executados a cada envio.
+**Os testes usam o banco da produção.** A API é testada em um PostgreSQL real, que o Maven baixa e inicia sozinho. São 90 testes no backend e 126 no frontend, executados a cada envio.
 [Configuração](src/test/java/br/com/bankcore/PostgresDeTeste.java)
 
 ## Telas
@@ -38,6 +38,10 @@ Banco digital completo, com API em Java e Spring Boot e aplicação web em React
 | Cartão de crédito | Bolsa de valores |
 | --- | --- |
 | ![Página do cartão com o limite, a fatura atual e as compras](docs/imagens/cartao.png) | ![Página da bolsa com o gráfico de uma ação e a lista de cotações](docs/imagens/bolsa.png) |
+
+| BankCore Travel | Resgate de milhas |
+| --- | --- |
+| ![Página do programa de milhas com o saldo, o movimento do período e os destinos](docs/imagens/viagens.png) | ![Confirmação do resgate com o custo em milhas e o saldo antes e depois](docs/imagens/resgate.png) |
 
 | Transferência com confirmação | Extrato com filtro e paginação |
 | --- | --- |
@@ -127,6 +131,8 @@ flowchart LR
 
 Por ser uma demonstração, o cliente deposita qualquer valor na própria conta, não há verificação de identidade e não é possível recuperar uma senha esquecida. A fatura do cartão não tem vencimento nem juros, e a bolsa é só para acompanhar: não há compra nem venda.
 
+O BankCore Travel existe só no frontend: as milhas ficam no navegador e recomeçam ao fechar a aba, e usar o cartão ainda não acumula milhas.
+
 ## Mais detalhes
 
 - [README do frontend](bankcore-frontend/README.md): comandos e organização da interface.
@@ -134,4 +140,4 @@ Por ser uma demonstração, o cliente deposita qualquer valor na própria conta,
 
 ## Licença
 
-Distribuído sob a [licença MIT](LICENSE).
+Distribuído sob a [licença MIT](LICENSE). As fotos dos destinos vêm do Wikimedia Commons e seguem as próprias licenças, listadas nos [créditos](bankcore-frontend/src/features/travel/CREDITOS.md).

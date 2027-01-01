@@ -1,0 +1,30 @@
+.page {
+  container: travel / inline-size;
+}
+
+.sections {
+  display: grid;
+  gap: var(--space-6);
+
+  & > * {
+    min-width: 0;
+  }
+}
+
+.catalog {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.title {
+  font-size: var(--text-lg);
+}
+
+.packages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
